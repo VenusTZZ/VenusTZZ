@@ -45,11 +45,15 @@ function firmament() {
   glow.addColorStop(0, '#22875880')
   glow.addColorStop(1, '#21a67500')
   disc(374, 245, 268, glow)
-  // Centre the rotating plate on (360, 277), leaving the crosshairs fixed.
-  const gear = sky.querySelector('.gear').getContext('2d')
-  gear.scale(2, 2)
-  gear.translate(264, 264)
+  // Both plates rotate around (360, 277), leaving the crosshairs fixed.
+  const outer = sky.querySelector('.gear').getContext('2d')
+  const inner = sky.querySelector('.gear-inner').getContext('2d')
+  for (const gear of [outer, inner]) {
+    gear.translate(gear.canvas.width / 2, gear.canvas.height / 2)
+    gear.scale(2, 2)
+  }
   for (const r of [167, 184, 208, 212, 240]) {
+    const gear = r <= 184 ? inner : outer
     gear.beginPath()
     gear.setLineDash(r === 240 || r === 184 ? [2, 5] : [])
     gear.arc(0, 0, r, 0, PI * 2)
@@ -57,13 +61,23 @@ function firmament() {
     gear.lineWidth = 0.75
     gear.stroke()
   }
-  gear.setLineDash([])
+  outer.setLineDash([])
+  inner.setLineDash([])
+  // Inward-facing teeth, with a longer marker every eighth division.
+  for (let i = 0; i < 96; i++) {
+    const a = (i * PI) / 48
+    const major = i % 8 === 0
+    const tip = major ? 153 : i % 2 === 0 ? 159 : 163
+    line(cos(a) * 167, sin(a) * 167, cos(a) * tip, sin(a) * tip,
+      major ? '#b7f4d8bd' : '#89dcbb88', major ? 1.3 : 0.8, inner)
+    if (major) disc(cos(a) * 175, sin(a) * 175, 1.8, '#a9efcbcc', inner)
+  }
   line(360, 23, 360, 569, '#77d5a766')
   line(27, 277, 693, 277, '#77d5a766')
   for (let j = 0; j < 188; j++) {
     const a = (j * PI) / 94,
       r = between(216, 224) + (j % 4 ? 0 : between(7, 37))
-    line(cos(a) * 214, sin(a) * 214, cos(a) * r, sin(a) * r, '#89dcbb88', 0.8, gear)
+    line(cos(a) * 214, sin(a) * 214, cos(a) * r, sin(a) * r, '#89dcbb88', 0.8, outer)
   }
   for (let j = 0; j < 560; j++) {
     const a = between(0, PI * 2),

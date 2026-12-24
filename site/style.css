@@ -263,6 +263,13 @@ canvas {
   width: calc(528 / 720 * 100%);
   animation: gear-turn 90s linear infinite;
 }
+.gear-inner {
+  left: calc(168 / 720 * 100%);
+  top: calc(85 / 600 * 100%);
+  width: calc(384 / 720 * 100%);
+  animation-duration: 64s;
+  animation-direction: reverse;
+}
 @keyframes gear-turn {
   to { transform: rotate(1turn); }
 }
