@@ -276,6 +276,7 @@ canvas {
 }
 .moon canvas {
   border-radius: inherit;
+  transform: rotate(-12deg);
 }
 .moon::before,
 .moon::after {
