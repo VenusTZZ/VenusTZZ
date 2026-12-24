@@ -2,8 +2,8 @@
 """检查交互页英文副本的结构与漏翻文案。
 
 用法：
-    python3 scripts/check-i18n.py docs/public/notes
-    python3 scripts/check-i18n.py docs/public/notes/npu-quant-comm.html
+    python3 scripts/check-i18n.py content/notes
+    python3 scripts/check-i18n.py content/notes/npu-quant-comm.html
 """
 import re
 import sys
@@ -71,7 +71,7 @@ def js_cjk_strings(html):
 
 def strip_lang_switch(html):
     html = re.sub(r'<!-- lang-switch:start -->[\s\S]*?<!-- lang-switch:end -->\s*', '', html)
-    html = html.replace('<link rel="stylesheet" href="./lang-switch.css">\n', '')
+    html = html.replace('<link rel="stylesheet" href="../../lang-switch.css">\n', '')
     return html
 
 
@@ -132,7 +132,7 @@ def main(target):
     else:
         pairs = [
             (path, path.with_name(path.stem + '.en.html'))
-            for path in sorted(root.glob('*.html'))
+            for path in sorted(root.rglob('*.html'))
             if not path.name.endswith('.en.html')
         ]
 
@@ -153,4 +153,4 @@ def main(target):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else 'docs/public/notes'))
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else 'content/notes'))

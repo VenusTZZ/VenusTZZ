@@ -18,8 +18,8 @@ if (!zhFile || !enFile) {
 
 const START = '<!-- lang-switch:start -->'
 const END = '<!-- lang-switch:end -->'
-const CSS_TAG = '<link rel="stylesheet" href="./lang-switch.css">'
-const JS_TAG = '<script src="./lang-switch.js"></script>'
+const CSS_TAG = '<link rel="stylesheet" href="../../lang-switch.css">'
+const JS_TAG = '<script src="../../lang-switch.js"></script>'
 
 function escapeAttr(value) {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Venus · Open source contributions and interactive notes on DeepSpeed, Ascend NPU and AI systems."
+    />
+    <title>Venus · Engineering Journal</title>
+    <link rel="icon" href="./favicon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="./tree.js"></script>
+  </head>
+  <body>
+    <header></header>
+    <main>
+      <section class="hero">
+        <div class="intro">
+          <div class="kicker">
+            <span data-en="Developer & open source contributor" data-zh="开发者与开源贡献者"></span>
+          </div>
+          <h1>Venus<span>.</span><img class="avatar" src="./Saly-19.png" alt="" /></h1>
+          <p class="motto" data-en="Planting seeds in code." data-zh="在代码里种点东西。"></p>
+          <div class="actions">
+            <a href="#pulls" class="primary"
+              ><span data-en="Explore PRs" data-zh="浏览 PR"></span><i data-icon="down"></i
+            ></a>
+            <a href="./notes/"
+              ><i data-icon="book"></i><span data-en="Interactive notes" data-zh="交互笔记"></span
+            ></a>
+          </div>
+        </div>
+        <div class="art">
+          <canvas width="1440" height="1200" aria-hidden="true"></canvas>
+          <button id="replay"><i data-icon="replay"></i></button>
+        </div>
+      </section>
+      <section id="pulls">
+        <div class="heading">
+          <h2><i data-icon="pr"></i><span data-en="Pull requests" data-zh="开源贡献"></span></h2>
+          <div class="stats"></div>
+        </div>
+        <div class="projects"></div>
+        <div id="results" aria-live="polite"></div>
+        <div class="end"></div>
+      </section>
+    </main>
+    <footer></footer>
+  </body>
+</html>

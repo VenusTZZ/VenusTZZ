@@ -1,0 +1,233 @@
+{
+  "deepspeedai/DeepSpeed": {
+    "8532": {
+      "zh": "向 CANN 注册锁页内存",
+      "summaryZh": "接入主机内存注册和注销接口，让 NPU 运行时识别原生锁页缓冲区。",
+      "summary": "Register and unregister native host buffers with the NPU runtime through torch-npu."
+    },
+    "8605": {
+      "zh": "实现 NPU 图操作",
+      "summaryZh": "补齐图捕获和重放接口，让短内核序列能在昇腾上复用。",
+      "summary": "Implement capture and replay for short kernel sequences on Ascend."
+    },
+    "8627": {
+      "zh": "昇腾优化器与量化算子",
+      "summaryZh": "为 NPU 增加 Lion、LAMB 和量化实现，支持 ZeRO++ 的量化通信。",
+      "summary": "Bring fused optimizers and the quantizer used by ZeRO++ communication to Ascend."
+    },
+    "8776": {
+      "zh": "昇腾推理的 RoPE 与 KV 缓存",
+      "summaryZh": "修正解码阶段的旋转位置编码，复用逆频率并提前分配 KV 缓存。",
+      "summary": "Correct rotary positions during decoding, cache inverse frequencies and preallocate the KV cache."
+    },
+    "8816": {
+      "zh": "NPU 扩展的 C++20 支持",
+      "summaryZh": "修正 NPU 算子编译参数，满足新版 PyTorch 的 C++20 要求。",
+      "summary": "Update NPU compiler flags to match the standard expected by PyTorch 2.12 and later."
+    },
+    "8868": {
+      "zh": "Triton 跨平台设备选择",
+      "summaryZh": "解耦设备检查和内核实现，在共享调用点按硬件分发算子。",
+      "summary": "Separate device guards from platform kernels and dispatch from shared call sites."
+    },
+    "8933": {
+      "zh": "HybridEngine 跨设备图捕获",
+      "summaryZh": "将图捕获与重放交给加速器接口，使非 CUDA 设备也能复用执行图。",
+      "summary": "Route capture and replay through the accelerator interface to reuse execution graphs beyond CUDA."
+    },
+    "8962": {
+      "zh": "GPTBigCode 多查询张量并行",
+      "summaryZh": "修复多卡下的空注意力分片与不连续的 K/V 梯度问题。",
+      "summary": "Correct empty attention shards and non-contiguous K/V gradients across tensor-parallel ranks."
+    },
+    "8980": {
+      "zh": "显式启用图捕获",
+      "summaryZh": "只在加速器明确声明支持时捕获执行图，避免误用空实现。",
+      "summary": "Require an explicit capability signal before HybridEngine records a graph."
+    },
+    "8995": {
+      "zh": "ZeRO-3 冻结权重量化存储",
+      "summaryZh": "修复冻结权重的 INT8 存储链路，跟踪权重如何分区、量化并合并到桶中。",
+      "summary": "Follow frozen parameters through partitioning, INT8 storage and coalesced communication buckets."
+    },
+    "9041": {
+      "zh": "CUDA 与 ROCm 扩展编译",
+      "summaryZh": "将扩展的 C++ 标准与 PyTorch 2.12 及以上版本的头文件要求对齐。",
+      "summary": "Match extension compiler flags to the C++ standard required by recent PyTorch headers."
+    },
+    "9043": {
+      "zh": "LAMB 更新与低比特反量化",
+      "summaryZh": "修正 FP16 参数回写和推理中 INT4、INT8 权重还原的运行时错误。",
+      "summary": "Repair the FP16 master-weight copy and restore low-bit weights for inference on Ascend."
+    },
+    "9054": {
+      "zh": "分布式测试的通信后端",
+      "summaryZh": "让检查点和广播测试随加速器选择通信后端，适配非 CUDA 设备。",
+      "summary": "Choose the distributed backend from the active accelerator in checkpoint and broadcast tests."
+    },
+    "9064": {
+      "zh": "减少 K/V 梯度同步",
+      "summaryZh": "在 ZeRO 0/1 下把重复的梯度归约推迟到累积窗口末尾，每个窗口只通信一次。",
+      "summary": "For ZeRO 0/1, reduce replicated K/V gradients once per accumulation window instead of every microbatch."
+    },
+    "9065": {
+      "zh": "昇腾 Triton 算子分发",
+      "summaryZh": "逐一探测内核是否可用，按设备选择实现，避免一次性开启所有算子。",
+      "summary": "Probe support kernel by kernel and route eligible operations to Ascend implementations."
+    },
+    "9305": {
+      "zh": "冻结权重的聚合精度",
+      "summaryZh": "保留原始 INT8 编码和缩放因子，避免预取改变分桶后权重也跟着变。",
+      "summary": "Keep original INT8 codes and scales so prefetch bucket composition cannot change a frozen weight."
+    },
+    "9307": {
+      "zh": "CUDA 量化的尾块越界",
+      "summaryZh": "最后一个线程块可能装不满，跳过不存在的分组，避免读取 FP16 缓冲区之外的数据。",
+      "summary": "Skip missing groups in a partial final block to keep vector reads inside the FP16 buffer."
+    },
+    "9317": {
+      "zh": "昇腾原生锁页内存",
+      "summaryZh": "用 aclrtMallocHost 分配主机内存，让 DeepSpeed 管理 NPU 上的锁页与释放。",
+      "summary": "Allocate pinned host buffers via CANN and tie their lifetime to DeepSpeed tensors."
+    },
+    "9385": {
+      "zh": "CPU Adam 的偏差校正",
+      "summaryZh": "只用当前步数与 β 计算校正项，让恢复训练和连续训练得到一致的更新。",
+      "summary": "Compute correction from the current step and betas so checkpoint restores match uninterrupted training."
+    }
+  },
+  "sfc-gh-truwase/DeepSpeed": {
+    "2": {
+      "zh": "补充昇腾 910B 卸载实测",
+      "summaryZh": "在锁页内存卸载技术文章中补充 910B 数据，便于对照不同设备的表现。",
+      "summary": "Document the 910B measurements alongside the other pinned offload results."
+    }
+  },
+  "sfc-gh-truwase/DeepSpeedExamples": {
+    "1": {
+      "zh": "激活卸载基准跨设备支持",
+      "summaryZh": "把 CUDA 专用调用换成加速器接口，允许外部选择锁页内存后端。",
+      "summary": "Use accelerator APIs in activation benchmarks and respect the selected pinning backend."
+    },
+    "3": {
+      "zh": "NPU 锁页内存基准",
+      "summaryZh": "增加昇腾运行脚本和兼容层，在 NPU 上复用锁页内存测试。",
+      "summary": "Add wrappers and a compatibility layer to run the pinning benchmarks on Ascend."
+    }
+  },
+  "Ascend/Ascend-CI": {
+    "62": {
+      "zh": "预验证 DeepSpeed 源码 CI",
+      "summaryZh": "在 Ascend-CI 中先验证面向上游的 NPU 测试流程。",
+      "summary": "Stage source-based NPU tests in Ascend-CI before proposing them upstream."
+    },
+    "63": {
+      "zh": "验证上游 CI 接入",
+      "summaryZh": "把上游测试接入主分支，验证新工作流的触发路径。",
+      "summary": "Exercise the upstream test workflow on the main branch.",
+      "en": "Test the upstream DeepSpeed CI workflow"
+    },
+    "64": {
+      "zh": "NPU 测试与夜间诊断",
+      "summaryZh": "将常规单测、编译验证和夜间失败分析拆成独立任务。",
+      "summary": "Separate routine unit checks, compilation and nightly failure triage."
+    },
+    "65": {
+      "zh": "DeepSpeed 上游测试工作流",
+      "summaryZh": "为昇腾环境加入冒烟测试、完整单测和编译检查。",
+      "summary": "Exercise smoke tests, full unit suites and compilation checks on Ascend."
+    },
+    "66": {
+      "zh": "调整夜间多卡测试范围",
+      "summaryZh": "从旧版夜间任务中排除耗时的 GPTBigCode 多卡用例，缩短回归周期。",
+      "summary": "Exclude a slow multi-rank case from the older nightly AutoTP suite."
+    },
+    "67": {
+      "zh": "补全编译测试的 Triton 后端",
+      "summaryZh": "为 torch.compile 测试安装配套版本的 Triton 和昇腾后端。",
+      "summary": "Pair Triton with its matching Ascend backend for torch.compile checks."
+    },
+    "68": {
+      "zh": "区分 PR 测试与夜间回归",
+      "summaryZh": "PR 优先验证 NPU 相关路径，完整套件留给夜间任务执行。",
+      "summary": "Run focused checks on incoming changes and reserve full test coverage for nightly runs."
+    },
+    "69": {
+      "zh": "让测试任务识别 NPU",
+      "summaryZh": "将运行器上的昇腾设备暴露给 DeepSpeed 工作流，使测试能访问硬件。",
+      "summary": "Make runner devices visible to DeepSpeed jobs so tests can use the installed hardware."
+    },
+    "70": {
+      "zh": "限制测试挂起时间",
+      "summaryZh": "增加 NPU 审计模式，为无响应的测试设置五分钟上限。",
+      "summary": "Collect NPU audit results while limiting the time a stuck test can hold the runner."
+    },
+    "71": {
+      "zh": "分片审计与通过率",
+      "summaryZh": "把测试集分片执行，汇总通过率，方便定位失败集中的分片。",
+      "summary": "Split the audit into shards and report pass rates to narrow down failures."
+    },
+    "72": {
+      "zh": "HCCL 端口隔离",
+      "summaryZh": "避免并发运行的 NPU 通信测试争用相同的端口。",
+      "summary": "Prevent concurrent distributed test jobs from competing for communication ports."
+    },
+    "73": {
+      "zh": "恢复串行测试阶段",
+      "summaryZh": "修正流水线提前退出的问题，并为 NPU 测试安装昇腾版 Triton。",
+      "summary": "Keep the serial test phase running after parallel tests and install Triton for Ascend."
+    },
+    "74": {
+      "zh": "Triton 安装包断点续传",
+      "summaryZh": "让全量测试从上次中断的位置继续下载，减少镜像连接波动导致的失败。",
+      "summary": "Resume an interrupted wheel download rather than restarting the full transfer."
+    }
+  },
+  "vllm-project/vllm-ascend": {
+    "19504": {
+      "zh": "vLLM 昇腾锁页内存测试",
+      "summaryZh": "提供手动触发的工作流，在 NPU 上采集锁页内存基准数据。",
+      "summary": "Provide a manual workflow for collecting pin-memory measurements on NPU hardware."
+    }
+  },
+  "cosdt-ci-test/workflows": {
+    "567": {
+      "zh": "验证单卡与双卡 TGI 推理",
+      "summaryZh": "用单卡基线和双卡 HCCL 张量并行检查快速上手流程。",
+      "summary": "Check the single-device baseline and two-device tensor parallelism in the quick start.",
+      "en": "Test TGI on one NPU and with two-device tensor parallelism"
+    },
+    "599": {
+      "zh": "隔离 TGI 与 roll 的示例注册",
+      "summaryZh": "切换到组织维护的分支，修复两个项目的示例被错误关联的问题。",
+      "summary": "Track the organization fork and restore separate example registrations for roll and TGI."
+    },
+    "718": {
+      "zh": "跟踪 TGI 上游文档",
+      "summaryZh": "为快速上手流程登记上游来源，以便跟踪文档变化。",
+      "summary": "Register the upstream quick-start source for documentation monitoring."
+    }
+  },
+  "Ascend/docs": {
+    "180": {
+      "zh": "TGI 昇腾快速上手",
+      "summaryZh": "补充在昇腾上运行推理服务的步骤，并将文档示例纳入 CI。",
+      "summary": "Document the Ascend inference setup and check its quick-start instructions in CI.",
+      "en": "Add an Ascend NPU quick start and CI checks for TGI"
+    },
+    "215": {
+      "zh": "TGI 示例自动验证",
+      "summaryZh": "在文档清单中区分支持和暂不支持的示例，便于逐项验证。",
+      "summary": "Record supported and unsupported examples in the documentation test manifest.",
+      "en": "Check TGI examples in the Ascend documentation suite"
+    }
+  },
+  "cosdt-ci-test/text-generation-inference": {
+    "1": {
+      "zh": "TGI 在昇腾 910B 上的推理",
+      "summaryZh": "打通单卡 BF16 推理，并用 HCCL 在多卡之间进行张量并行。",
+      "summary": "Run BF16 inference on one device and use HCCL for tensor parallelism across multiple devices.",
+      "en": "Enable TGI v3 inference and HCCL tensor parallelism on Ascend 910B"
+    }
+  }
+}

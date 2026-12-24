@@ -1,15 +1,14 @@
 {
-  "name": "venusblog",
-  "version": "1.0.0",
-  "main": "index.js",
+  "name": "venus-journal",
+  "private": true,
+  "type": "module",
   "license": "MIT",
-   "scripts": {
-    "dev": "vitepress dev docs",
-    "build": "vitepress build docs",
-    "docs:serve": "vitepress serve docs"
-  },
-  "devDependencies": {
-    "vitepress": "^1.0.0-alpha.15",
-    "vue": "^3.2.39"
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs --preview",
+    "sync": "node scripts/sync.mjs",
+    "test": "node --test && python3 scripts/check-i18n.py"
   }
 }
