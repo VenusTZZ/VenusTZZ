@@ -1,8 +1,25 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { scanNotes, writeLegacyLinks } from './notes.mjs'
 
 const json = (file) => JSON.parse(readFileSync('content/' + file + '.json', 'utf8'))
+
+// Keep HTML, styles, canvas code and module imports on the same release even
+// when the browser still has the previous GitHub Pages assets cached.
+function versionAssets() {
+  const pages = ['index.html', 'notes/index.html']
+  const hash = createHash('sha256')
+  for (const file of [...pages, 'style.css', 'tree.js', 'app.js', 'icons.js', 'data.js']) {
+    hash.update(readFileSync('dist/' + file))
+  }
+  const version = hash.digest('hex').slice(0, 12)
+  for (const file of [...pages, 'app.js']) {
+    const path = 'dist/' + file
+    const source = readFileSync(path, 'utf8')
+    writeFileSync(path, source.replace(/(\.\.?\/[\w-]+\.(?:css|js))(?=['"])/g, '$1?v=' + version))
+  }
+}
 
 export function build() {
   const repos = new Set(json('repositories'))
@@ -16,6 +33,7 @@ export function build() {
   cpSync('content/notes', 'dist/notes', { recursive: true })
   writeLegacyLinks({ outDir: 'dist' })
   writeFileSync('dist/data.js', 'export default ' + JSON.stringify(data) + '\n')
+  versionAssets()
   console.log(`Built ${pulls.length} PRs and ${notes.length} notes.`)
 }
 

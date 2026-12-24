@@ -102,6 +102,7 @@ function firmament() {
 // Each branch is a chain of tapered sections. Store the pen strokes in time order
 // and paint only new sections on each frame, including the inner grain of the bark.
 const marks = []
+const branches = []
 function stroke(time, x, y, u, v, w, c) {
   marks.push({ time, x, y, u, v, w, c })
 }
@@ -148,27 +149,43 @@ function segment(x, y, u, v, w, time, root) {
     stroke(time, x + nx * j, y + ny * j, u + nx * d, v + ny * d, between(0.5, 1.45), shade)
   }
 }
-function twig(x, y, a, len, w, depth, start, root = false) {
+function twig(x, y, a, len, w, depth, start, parent = null) {
+  // Rigid links pivot at the fork. Thick branches have a much smaller travel limit.
+  const branch = {
+    x,
+    y,
+    parent,
+    limit: 0.16 / (1 + w * w * 0.55),
+    angle: 0,
+    velocity: 0,
+    rotation: 0,
+    dx: 0,
+    dy: 0,
+  }
+  branches.push(branch)
   const steps = Math.ceil(len / 5)
   let time = start
   const curve = between(-0.72, 0.72)
   for (let i = 1; i <= steps; i++) {
     const f = i / steps
     a += curve / steps + between(-0.21, 0.21)
-    if (root) a += cos(a) * 0.035
     const u = x + (len / steps) * cos(a),
-      v = y + (len / steps) * sin(a) * (root ? 0.55 : 1)
+      v = y + (len / steps) * sin(a)
     time += (len / steps) * 3
-    segment(x, y, u, v, w * (1 - 0.46 * f), time, root)
+    const first = marks.length
+    segment(x, y, u, v, w * (1 - 0.46 * f), time, false)
     x = u
     y = v
-    if (!root && depth < 2 && i % 2 && random() < 0.86) {
+    if (depth < 2 && i % 2 && random() < 0.86) {
       leaf(x, y, a + pick([-1, 1]) * between(0.48, 1.3), between(7, 16), time + between(55, 390))
     }
+    for (let j = first; j < marks.length; j++) marks[j].branch = branch
     if (depth > 1 && i === Math.ceil(steps * 0.52)) {
-      twig(x, y, a + pick([-1, 1]) * between(0.65, 1.27), len * 0.53, w * 0.43, depth - 2, time, root)
+      twig(x, y, a + pick([-1, 1]) * between(0.65, 1.27), len * 0.53, w * 0.43, depth - 2, time, branch)
     }
   }
+  branch.tipX = x
+  branch.tipY = y
   if (depth > 0) {
     for (const side of [-1, 1])
       twig(
@@ -179,11 +196,12 @@ function twig(x, y, a, len, w, depth, start, root = false) {
         w * 0.54,
         depth - 1,
         time,
-        root,
+        branch,
       )
-  } else if (!root) {
+  } else {
     leaf(x, y, a, between(8, 18), time + 140)
-    if (random() < 0.26) marks.push({ time: time + 220, x, y, berry: between(1.6, 3.5) })
+    marks[marks.length - 1].branch = branch
+    if (random() < 0.26) marks.push({ time: time + 220, x, y, branch, berry: between(1.6, 3.5) })
   }
 }
 
@@ -216,27 +234,43 @@ function limb(points, start, root = false) {
   }
   return time
 }
-function plant() {
-  firmament()
-  for (const side of [-1, 1]) {
-    for (let j = 0; j < 11; j++) {
-      const a = between(0.08, 1.38)
-      twig(
-        360 + side * between(0, 13),
-        418,
-        side === 1 ? a : PI - a,
-        between(40, 87),
-        between(3, 11),
-        3,
-        0,
-        true,
-      )
-    }
+// The root fan follows the slope of the trunk. Each side shoot starts at
+// a point on its parent, with open space between neighbouring roots.
+function plantRoots() {
+  // prettier-ignore
+  const paths = [
+    [[344,399,15],[330,420,10],[292,426,6],[249,438,3],[208,435,1.5],[162,444,.5]],
+    [[357,399,17],[390,418,11],[434,424,6],[478,438,3],[522,435,1.6],[568,442,.55]],
+    [[351,408,15],[331,436,10],[303,445,7],[275,464,4],[227,470,2],[202,484,.55]],
+    [[364,409,15],[395,433,10],[422,443,7],[451,464,4],[488,471,2],[526,481,.55]],
+    [[354,411,12],[349,438,9],[331,458,6],[316,482,4],[293,493,2],[276,514,.5]],
+    [[366,416,11],[377,443,8],[396,461,5],[412,487,3],[437,497,1.7],[451,514,.5]],
+    [[364,442,7],[357,470,4],[364,494,2.4],[359,521,.55]],
+    [[249,438,2],[226,452,1.3],[190,459,.45]],
+    [[478,438,2],[503,452,1.2],[544,459,.45]],
+    [[275,464,2.6],[260,484,1.5],[237,495,.45]],
+    [[451,464,2.4],[469,484,1.6],[497,496,.45]],
+    [[331,458,2.3],[304,470,1.4],[291,484,.45]],
+    [[396,461,2.4],[421,471,1.4],[437,488,.45]],
+    [[316,482,2],[318,501,1.3],[307,518,.45]],
+    [[412,487,2],[411,505,1],[421,519,.45]],
+    [[357,470,2],[342,485,1.4],[333,510,.45]],
+    [[364,494,1.6],[381,504,1],[389,520,.45]],
+  ]
+  for (const path of paths) {
+    const [x, y] = path[0]
+    limb(path, Math.hypot(x - 360, y - 414) * 3.5, true)
   }
   for (const mark of marks) mark.root = true
+}
+
+function plant() {
+  firmament()
+  plantRoots()
   limb(
     [
-      [360, 421, 44],
+      [364, 442, 7],
+      [359, 421, 23],
       [347, 400, 31],
       [346, 374, 27],
       [371, 330, 23],
@@ -248,6 +282,8 @@ function plant() {
     ],
     0,
   )
+  // Give the crown its own seed so changing roots never changes its silhouette.
+  seed = 2099125377
   const limbs = [
     [
       182,
@@ -373,6 +409,48 @@ function plant() {
     twig(x, y, a, len, w, d, time)
   marks.sort((a, b) => a.time - b.time)
 }
+// Test the full pointer stroke, so a fast pass still catches the twigs between frames.
+function brush(from, to) {
+  const vx = to.x - from.x
+  const vy = to.y - from.y
+  const distance = Math.hypot(vx, vy)
+  if (distance < 0.1) return
+  const ux = vx / distance
+  const uy = vy / distance
+  for (const b of branches) {
+    const x = b.tipX - from.x
+    const y = b.tipY - from.y
+    const along = Math.max(0, Math.min(distance, x * ux + y * uy))
+    const r2 = (x - along * ux) ** 2 + (y - along * uy) ** 2
+    if (r2 >= 64 * 64) continue
+    const reach = 1 - r2 / (64 * 64)
+    const torque = ((b.tipX - b.x) * uy - (b.tipY - b.y) * ux) / Math.hypot(b.tipX - b.x, b.tipY - b.y)
+    const kick = torque * reach * reach * Math.min(distance, 40) * 2.4
+    b.velocity = Math.max(-55, Math.min(55, b.velocity + kick))
+  }
+}
+
+function settleBranches(dt) {
+  // Closed-form critically damped spring: a short, firm return without bouncing.
+  const rate = 21
+  const decay = Math.exp(-rate * dt)
+  for (const b of branches) {
+    const speed = b.velocity + rate * b.angle
+    b.angle = (b.angle + speed * dt) * decay
+    b.velocity = (b.velocity - rate * speed * dt) * decay
+    if (Math.abs(b.angle) + Math.abs(b.velocity) < 0.001) b.angle = b.velocity = 0
+    const parent = b.parent
+    const turn = parent ? parent.rotation : 0
+    b.rotation = turn + b.limit * Math.tanh(b.angle)
+    if (parent) {
+      const x = b.x - parent.x
+      const y = b.y - parent.y
+      b.dx = parent.dx + (cos(turn) - 1) * x - sin(turn) * y
+      b.dy = parent.dy + sin(turn) * x + (cos(turn) - 1) * y
+    }
+  }
+}
+
 // Each joint samples the same wind field as its neighbours. The trunk bends
 // less than the crown, and a gust reaches the right side a little later.
 function paintMark(m, t, strength) {
@@ -390,6 +468,15 @@ function paintMark(m, t, strength) {
     dy = bend * edge * (6 * gust + 2 * sin(t * 2.7 + y * 0.05))
     if (m.path) flutter = strength * (0.12 * gust + 0.09 * sin(5 * t + x * 0.15 + y * 0.07))
   }
+  const b = m.branch
+  const moved = b && (b.rotation || b.dx || b.dy)
+  if (moved) {
+    ctx.save()
+    ctx.translate(b.x + b.dx, b.y + b.dy)
+    ctx.rotate(b.rotation)
+    ctx.translate(-b.x, -b.y)
+    if (m.path) flutter += b.limit * Math.tanh(b.angle)
+  }
   if (m.path) {
     ctx.save()
     ctx.translate(x + dx, y + dy)
@@ -406,12 +493,14 @@ function paintMark(m, t, strength) {
   } else {
     line(x + dx, y + dy, m.u + dx, m.v + dy, m.c, m.w, ctx)
   }
+  if (moved) ctx.restore()
 }
 
 plant()
 const drawMoon = prepareMoon()
-const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const growthDuration = marks.at(-1).time / 0.82
+const waterTree = preparePitcher()
+const art = document.querySelector('.art')
+const growthDuration = marks[marks.length - 1].time / 0.82
 const crown = marks.filter((m) => !m.root)
 const roots = document.createElement('canvas')
 roots.width = canvas.width
@@ -423,6 +512,45 @@ let plantedAt = 0
 let nextMark = 0
 let last = 0
 let frameId
+
+const glints = art.querySelector('.glints')
+let pointer = null
+let lastGlint = -Infinity
+
+// Leave a short-lived sparkle at the point of movement, not on the cursor.
+function sparkle(x, y) {
+  const now = performance.now()
+  if (now - lastGlint < 160 || glints.childElementCount >= 3) return
+  lastGlint = now
+  const angle = Math.random() * PI * 2
+  const radius = 10 + Math.random() * 16
+  const star = document.createElement('span')
+  star.className = 'star'
+  star.style.left = x + cos(angle) * radius + 'px'
+  star.style.top = y + sin(angle) * radius + 'px'
+  star.style.width = 14 + Math.random() * 10 + 'px'
+  star.onanimationend = () => star.remove()
+  glints.append(star)
+}
+
+function releasePointer() {
+  pointer = null
+  lastGlint = -Infinity
+}
+canvas.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'touch') return
+  const bounds = canvas.getBoundingClientRect()
+  const x = event.clientX - bounds.left
+  const y = event.clientY - bounds.top
+  const point = { x: (x * 720) / bounds.width, y: (y * 600) / bounds.height }
+  if (pointer && pointer.x === point.x && pointer.y === point.y) return
+  sparkle(x, y)
+  if (pointer && nextMark === marks.length) brush(pointer, point)
+  pointer = point
+})
+canvas.addEventListener('pointerleave', releasePointer)
+canvas.addEventListener('pointercancel', releasePointer)
+window.addEventListener('blur', releasePointer)
 
 function paintTree(age) {
   if (nextMark < marks.length) {
@@ -439,46 +567,103 @@ function paintTree(age) {
 }
 
 function replay() {
+  releasePointer()
+  for (const b of branches) b.angle = b.velocity = b.rotation = b.dx = b.dy = 0
   plantedAt = elapsed
   nextMark = 0
   ctx.clearRect(0, 0, 720, 600)
-  paintTree(reduced.matches ? Infinity : 0)
+  paintTree(0)
+  waterTree(0)
 }
 
 function tick(now) {
   if (now - last >= 1000 / 32) {
+    settleBranches((now - last) / 1000)
     elapsed += now - last
     last = now
     drawMoon(elapsed)
     paintTree(elapsed - plantedAt)
+    waterTree(elapsed - plantedAt)
   }
   frameId = requestAnimationFrame(tick)
 }
 
 function updateMotion() {
   cancelAnimationFrame(frameId)
-  if (reduced.matches || document.hidden || sky.classList.contains('paused')) return
+  releasePointer()
+  if (document.hidden || sky.classList.contains('paused')) return
   last = performance.now()
   frameId = requestAnimationFrame(tick)
 }
 
 document.querySelector('#replay').onclick = replay
-reduced.addEventListener('change', () => {
-  if (reduced.matches) replay()
-  else plantedAt = elapsed - growthDuration
-  updateMotion()
-})
 document.addEventListener('visibilitychange', updateMotion)
-new IntersectionObserver(([entry]) => {
-  sky.classList.toggle('paused', !entry.isIntersecting)
-  updateMotion()
-}).observe(sky)
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    sky.classList.toggle('paused', !entry.isIntersecting)
+    updateMotion()
+  }).observe(sky)
+}
 replay()
+updateMotion()
+
+// The rim stays at the origin. The streams take 460 ms to reach the leaves,
+// then the last drops finish falling even as the pitcher tilts back up.
+function preparePitcher() {
+  const jug = document.querySelector('.pitcher')
+  const streams = document.querySelectorAll('.pour path')
+  const spray = document.querySelector('.droplets')
+  const drops = Array.from({ length: 12 }, () => {
+    const drop = document.createElementNS(spray.namespaceURI, 'ellipse')
+    spray.append(drop)
+    return drop
+  })
+  const clamp = (x) => Math.max(0, Math.min(1, x))
+  const ease = (x) => 0.5 - 0.5 * cos(PI * clamp(x))
+  return (age) => {
+    const t = (age / 1000) % 8.5
+    const tilt = ease((t - 0.38) / 1.45) - ease((t - 5.08) / 1.65)
+    jug.setAttribute('transform', `rotate(${-56 - 60 * tilt + 2 * sin((t * 4 * PI) / 8.5)})`)
+    const start = 1.4,
+      stop = 5.63
+    const front = clamp((t - start) / 0.46)
+    const tail = clamp((t - stop) / 0.46)
+    // Approximate the distance travelled under gravity along the arc.
+    const distance = (p) => p * (0.25 + 0.75 * p)
+    for (const stream of streams) {
+      stream.style.opacity = front > tail ? 1 : 0
+      stream.setAttribute(
+        'stroke-dasharray',
+        `0 ${distance(tail)} ${distance(front) - distance(tail)} 2`,
+      )
+    }
+    drops.forEach((drop, i) => {
+      const splash = i >= 6
+      const duration = splash ? 0.37 : 0.46
+      const since = t - start - (splash ? 0.46 : 0)
+      const p = (((since / duration + i / 6) % 1) + 1) % 1
+      const emitted = since - p * duration
+      if (emitted < 0 || emitted > stop - start) {
+        drop.setAttribute('opacity', 0)
+        return
+      }
+      const side = i % 2 ? 1 : -1
+      const x = splash ? -32 + side * (8 + i) * p : -50 * p + 18 * p * p + side * (2 + i) * p
+      const y = splash ? 109 - (45 + 9 * (i % 3)) * p + 70 * p * p : 18 * p + 91 * p * p
+      drop.setAttribute('cx', x)
+      drop.setAttribute('cy', y)
+      drop.setAttribute('rx', splash ? 1.2 : 1)
+      drop.setAttribute('ry', splash ? 1.4 : 2.6)
+      drop.setAttribute('opacity', sin(PI * p))
+    })
+  }
+}
 
 // Map a wraparound surface to the visible hemisphere. Only longitude changes
 // with time, so the pole positions and illumination stay fixed.
 function prepareMoon() {
-  const moon = sky.querySelector('.moon canvas').getContext('2d')
+  const orbit = sky.querySelector('.moon')
+  const moon = orbit.querySelector('canvas').getContext('2d')
   const size = moon.canvas.width
   const radius = size / 2
   const period = 48000
@@ -533,5 +718,10 @@ function prepareMoon() {
   }
 
   draw(0)
-  return (elapsed) => draw(Math.floor(((elapsed % period) * width) / period))
+  return (elapsed) => {
+    // Move the disc and halo together while the surface turns independently.
+    const phase = (elapsed * 2 * PI) / 20000
+    orbit.style.transform = `translate(${3.25 * sin(phase)}%, ${-4.25 * sin(2 * phase)}%)`
+    draw(Math.floor(((elapsed % period) * width) / period))
+  }
 }

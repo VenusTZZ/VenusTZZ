@@ -39,6 +39,45 @@
             <div class="moon"><canvas width="476" height="476"></canvas></div>
           </div>
           <canvas width="1440" height="1200" aria-hidden="true"></canvas>
+          <svg class="aquarius" viewBox="0 0 720 600" aria-hidden="true" fill="none">
+            <defs>
+              <linearGradient id="jade" x1="0" y1="0" x2="1" y2=".25">
+                <stop stop-color="#14483f"/>
+                <stop offset=".34" stop-color="#438875"/>
+                <stop offset=".7" stop-color="#1a534b"/>
+                <stop offset="1" stop-color="#0b2727"/>
+              </linearGradient>
+              <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#c8fff3"/>
+                <stop offset=".55" stop-color="#74dbcf"/>
+                <stop offset="1" stop-color="#86dad9" stop-opacity=".5"/>
+              </linearGradient>
+              <g id="handle">
+                <path d="M9 13C39 -6 39 22 22 33" stroke="#a1ddbe" stroke-width="5"/>
+                <path d="M9 13C39 -6 39 22 22 33" stroke="#245849" stroke-width="3"/>
+              </g>
+            </defs>
+            <g transform="translate(616 84)">
+              <g class="pitcher" stroke="#b9e8c9" stroke-width="1.3" stroke-linejoin="round">
+                <use href="#handle"/>
+                <use href="#handle" transform="scale(-1 1)"/>
+                <path fill="url(#jade)" d="M-13 1Q-6 17 -17 23C-38 36 -19 60 -10 67Q-6 71 -12 76Q0 79 12 76Q6 71 10 67C19 60 38 36 17 23Q6 17 13 1Z"/>
+                <path d="M-11 7Q0 10 11 7M-10 15Q0 18 10 15M-19 25Q0 32 19 25M-23 30Q0 38 23 30M-20 54Q0 61 20 54M-10 67Q0 70 10 67M-9 72H9" opacity=".85"/>
+                <path d="M-15 24Q-5 26 0 17Q5 26 15 24M-13 57L-5 67 -3 58 0 67 3 58 5 67 13 57" stroke-width=".85"/>
+                <path d="M-19 30Q-26 40 -16 54M-15 32Q-20 43 -12 55M17 31Q24 41 15 54M21 30Q28 39 18 51" opacity=".6" stroke-width=".9"/>
+                <path d="M-14 43L-7 38 -4 43 3 38 6 43 14 38M-14 51L-7 46 -4 51 3 46 6 51 14 46"
+                      stroke="#ddffde" stroke-width="2.2" stroke-linecap="round"/>
+                <ellipse cy="1" rx="15" ry="3.6" fill="#123732" stroke-width="2"/>
+              </g>
+              <g class="pour" stroke-linecap="round">
+                <path d="M0 0Q-25 9 -32 109" pathLength="1" stroke="url(#water)" stroke-width="3.6"/>
+                <path d="M1 0Q-18 10 -28 109" pathLength="1" stroke="url(#water)" stroke-width="1.1"/>
+                <path d="M-2 0Q-30 12 -36 109" pathLength="1" stroke="url(#water)" stroke-width=".85"/>
+                <g class="droplets" fill="#c1fff2"/>
+              </g>
+            </g>
+          </svg>
+          <div class="glints" aria-hidden="true"></div>
           <button id="replay"><i data-icon="replay"></i></button>
         </div>
       </section>
