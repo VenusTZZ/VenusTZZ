@@ -1,11 +1,14 @@
 // Refresh only public metadata. Hand-written copy lives in abstracts.json.
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 
+const repos = JSON.parse(await readFile(new URL('../content/repositories.json', import.meta.url), 'utf8'))
+if (!repos.length) throw Error('No repositories selected')
+const scope = repos.map((repo) => 'repo:' + repo).join(' ')
 const pulls = []
 for (let page = 1; ; page++) {
   const url = new URL('https://api.github.com/search/issues')
   url.search = new URLSearchParams({
-    q: 'author:VenusTZZ is:public is:pr',
+    q: 'author:VenusTZZ is:public is:pr ' + scope,
     sort: 'created',
     order: 'desc',
     per_page: 100,
@@ -17,6 +20,7 @@ for (let page = 1; ; page++) {
   if (!items.length || incomplete_results || total_count > 1000) throw Error('Incomplete GitHub results')
   for (const item of items) {
     const repo = new URL(item.html_url).pathname.split('/').slice(1, 3).join('/')
+    if (!repos.includes(repo)) throw Error('Unexpected repository: ' + repo)
     pulls.push({
       repo,
       number: item.number,

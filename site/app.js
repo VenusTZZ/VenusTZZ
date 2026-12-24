@@ -24,7 +24,8 @@ const esc = (text) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
 const external = 'target="_blank" rel="noopener noreferrer"'
-const label = (r) => (r === 'sfc-gh-truwase/DeepSpeed' ? r : r.split('/')[1])
+const label = (r) =>
+  ({ 'Ascend/docs': 'Ascend Docs', 'cosdt-ci-test/text-generation-inference': 'TGI' })[r] || r.split('/')[1]
 const noteUrl = (note) => home + 'notes/' + (zh || !note.hrefEn ? note.href : note.hrefEn)
 const states = () => ({
   all: t('All statuses', '全部状态'),
@@ -59,7 +60,7 @@ function shell() {
     $('#lang').focus({ preventScroll: true })
   }
   $('footer').innerHTML =
-    `<span>© 2026 Venus</span><a href="https://github.com/pulls?q=is%3Apr+author%3AVenusTZZ+is%3Apublic" ${external}>${t('GitHub snapshot', 'GitHub 快照')} · ${data.asOf} ${icon('out')}</a>`
+    `<span>© 2026 Venus</span><span>${t('Selected repositories', '收录仓库')} · ${data.asOf}</span>`
   if (!library) {
     $('#replay').title = t('Replay growth', '重新生长')
     $('#replay').setAttribute('aria-label', $('#replay').title)
@@ -73,8 +74,8 @@ function shell() {
 }
 
 function filters() {
-  const primary = repos.slice(0, 3)
-  const other = repos.slice(3)
+  const primary = repos.slice(0, 4)
+  const other = repos.slice(4)
   const more = other.includes(repo) ? esc(label(repo)) : t('More projects', '更多项目')
   const select = (id, caption, options) => `<label class="select" id="${id}">
     ${id === 'status' ? icon('filter') : ''}<span>${caption}</span>${icon('chevron')}
@@ -83,7 +84,7 @@ function filters() {
     primary
       .map(
         (r, i) =>
-          `<button aria-pressed="${repo === r}" data-repo="${esc(r)}" title="${esc(r)}">${icon(['stack', 'cube', 'repo'][i])}${esc(label(r))}<small>${count(r)}</small></button>`,
+          `<button aria-pressed="${repo === r}" data-repo="${esc(r)}" title="${esc(r)}">${icon(['stack', 'book', 'repo', 'cube'][i])}${esc(label(r))}<small>${count(r)}</small></button>`,
       )
       .join('') +
     (other.length

@@ -1,0 +1,6 @@
+[
+  "deepspeedai/DeepSpeed",
+  "Ascend/docs",
+  "cosdt-ci-test/text-generation-inference",
+  "vllm-project/vllm-ascend"
+]

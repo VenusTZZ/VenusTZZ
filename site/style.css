@@ -232,6 +232,100 @@ canvas {
   height: auto;
   display: block;
 }
+/* Sky coordinates use the same 720 × 600 frame as the tree. */
+.art > canvas {
+  position: relative;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.gear {
+  position: absolute;
+  left: calc(96 / 720 * 100%);
+  top: calc(13 / 600 * 100%);
+  width: calc(528 / 720 * 100%);
+  animation: gear-turn 90s linear infinite;
+}
+@keyframes gear-turn {
+  to { transform: rotate(1turn); }
+}
+.moon {
+  position: absolute;
+  left: calc(267 / 720 * 100%);
+  top: calc(104 / 600 * 100%);
+  width: calc(238 / 720 * 100%);
+  border-radius: 50%;
+  box-shadow: 0 0 38px #64ffc52b;
+  animation: lunar-drift 18s ease-in-out infinite;
+}
+.moon canvas {
+  border-radius: inherit;
+}
+.moon::before,
+.moon::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+}
+.moon::before {
+  inset: -30%;
+  background: radial-gradient(circle, transparent 40%, #70ffbf33 44%, transparent 70%);
+  animation: halo 6s ease-in-out infinite alternate;
+}
+.moon::after {
+  inset: 0;
+  background: radial-gradient(ellipse at center, #daffed73, transparent 48%) 0% 0% / 170% 150%;
+  animation: moonlight 9s ease-in-out infinite alternate;
+}
+.star, .spark {
+  position: absolute;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, #cbffebad, #70ffc737 30%, transparent 70%);
+  animation: twinkle ease-in-out infinite;
+}
+.star::after, .spark::after {
+  content: '';
+  position: absolute;
+  inset: 17% 25%;
+  background: #eafff4;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+.spark::after {
+  inset: 30%;
+  clip-path: circle();
+}
+@keyframes lunar-drift {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(3%, -5%); }
+  68% { transform: translate(-3%, -2%); }
+}
+@keyframes moonlight {
+  to { background-position: 100% 90%; }
+}
+@keyframes halo {
+  from { opacity: .32; transform: scale(.95); }
+  to { opacity: 1; transform: scale(1.09); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: .32; transform: translate(-50%, -50%) scale(.74); }
+  42% { opacity: 1; transform: translate(-50%, -50%) scale(1.26); }
+  68% { opacity: .58; transform: translate(-50%, -50%) scale(.94); }
+}
+.sky.paused *, .sky.paused *::before, .sky.paused *::after {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gear, .moon, .moon::before, .moon::after {
+    animation: none;
+  }
+  .star, .spark {
+    animation-name: none;
+    transform: translate(-50%, -50%);
+  }
+}
 #replay {
   border-radius: 50%;
   border: 1px solid #365345;

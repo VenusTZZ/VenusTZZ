@@ -5,7 +5,9 @@ import { scanNotes, writeLegacyLinks } from './notes.mjs'
 const json = (file) => JSON.parse(readFileSync('content/' + file + '.json', 'utf8'))
 
 export function build() {
-  const { asOf, pulls } = json('pulls')
+  const repos = new Set(json('repositories'))
+  const { asOf, pulls: snapshot } = json('pulls')
+  const pulls = snapshot.filter((p) => repos.has(p.repo))
   const copy = json('abstracts')
   const notes = scanNotes()
   const data = { asOf, notes, pulls: pulls.map((p) => ({ ...p, ...copy[p.repo]?.[p.number] })) }

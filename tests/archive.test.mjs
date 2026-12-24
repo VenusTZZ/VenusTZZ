@@ -9,6 +9,12 @@ const abstracts = read('abstracts')
 const keys = new Set(pulls.map((p) => p.repo + '#' + p.number))
 const notes = scanNotes()
 
+test('only selected repositories are included in the PR archive', () => {
+  const repos = new Set(read('repositories'))
+  for (const { repo } of pulls) assert.ok(repos.has(repo), repo)
+  for (const repo of Object.keys(abstracts)) assert.ok(repos.has(repo), repo)
+})
+
 test('public PRs have distinct repository-number pairs and bilingual copy', () => {
   assert.ok(pulls.length)
   assert.equal(keys.size, pulls.length)

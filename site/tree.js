@@ -1,5 +1,5 @@
 // Botanical plate. All curves and leaf positions are seeded so replay follows the same tree.
-const canvas = document.querySelector('canvas')
+const canvas = document.querySelector('.art > canvas')
 const ctx = canvas.getContext('2d')
 ctx.scale(2, 2)
 const { PI, cos, sin } = Math
@@ -11,63 +11,66 @@ function random() {
 const between = (a, b) => a + (b - a) * random()
 const pick = (list) => list[Math.floor(random() * list.length)]
 const ink = '#0d1512'
-const paper = '#d7f4e6'
 const mint = '#7fecad'
-const sky = document.createElement('canvas')
-sky.width = canvas.width
-sky.height = canvas.height
-const s = sky.getContext('2d')
+const sky = document.querySelector('.sky')
+const s = sky.querySelector('canvas').getContext('2d')
 s.scale(2, 2)
-function line(x, y, u, v, color, width = 0.6) {
-  s.beginPath()
-  s.moveTo(x, y)
-  s.lineTo(u, v)
-  s.lineWidth = width
-  s.strokeStyle = color
-  s.stroke()
+function line(x, y, u, v, color, width = 0.6, pen = s) {
+  pen.beginPath()
+  pen.moveTo(x, y)
+  pen.lineTo(u, v)
+  pen.lineWidth = width
+  pen.strokeStyle = color
+  pen.stroke()
 }
-function disc(x, y, r, color) {
-  s.fillStyle = color
-  s.beginPath()
-  s.arc(x, y, r, 0, PI * 2)
-  s.fill()
+function disc(x, y, r, color, pen = s) {
+  pen.fillStyle = color
+  pen.beginPath()
+  pen.arc(x, y, r, 0, PI * 2)
+  pen.fill()
 }
-function star(x, y, r, color) {
-  s.fillStyle = color
-  s.beginPath()
-  for (let i = 0; i < 8; i++) {
-    const a = (i * PI) / 4,
-      len = i % 2 ? r * 0.21 : r
-    s.lineTo(x + cos(a) * len, y + sin(a) * len * 1.32)
-  }
-  s.fill()
+function star(x, y, r) {
+  const node = document.createElement('span')
+  node.className = r < 3 ? 'spark' : 'star'
+  node.style.left = (x / 720) * 100 + '%'
+  node.style.top = (y / 600) * 100 + '%'
+  node.style.width = ((r * 4) / 720) * 100 + '%'
+  // Derive independent phases without changing the tree's random sequence.
+  node.style.animationDuration = 2.3 + ((x * 3 + y) % 31) / 10 + 's'
+  node.style.animationDelay = -(x + y * 2) / 37 + 's'
+  sky.append(node)
 }
 function firmament() {
   const glow = s.createRadialGradient(374, 245, 20, 374, 245, 268)
   glow.addColorStop(0, '#22875880')
   glow.addColorStop(1, '#21a67500')
   disc(374, 245, 268, glow)
+  // Centre the rotating plate on (360, 277), leaving the crosshairs fixed.
+  const gear = sky.querySelector('.gear').getContext('2d')
+  gear.scale(2, 2)
+  gear.translate(264, 264)
   for (const r of [167, 184, 208, 212, 240]) {
-    s.beginPath()
-    s.setLineDash(r === 240 || r === 184 ? [2, 5] : [])
-    s.arc(360, 277, r, 0, PI * 2)
-    s.strokeStyle = r === 208 ? '#77d5a799' : '#82cba95f'
-    s.lineWidth = 0.75
-    s.stroke()
+    gear.beginPath()
+    gear.setLineDash(r === 240 || r === 184 ? [2, 5] : [])
+    gear.arc(0, 0, r, 0, PI * 2)
+    gear.strokeStyle = r === 208 ? '#77d5a799' : '#82cba95f'
+    gear.lineWidth = 0.75
+    gear.stroke()
   }
-  s.setLineDash([])
+  gear.setLineDash([])
   line(360, 23, 360, 569, '#77d5a766')
   line(27, 277, 693, 277, '#77d5a766')
   for (let j = 0; j < 188; j++) {
     const a = (j * PI) / 94,
       r = between(216, 224) + (j % 4 ? 0 : between(7, 37))
-    line(360 + cos(a) * 214, 277 + sin(a) * 214, 360 + cos(a) * r, 277 + sin(a) * r, '#89dcbb5c')
+    line(cos(a) * 214, sin(a) * 214, cos(a) * r, sin(a) * r, '#89dcbb88', 0.8, gear)
   }
   for (let j = 0; j < 560; j++) {
     const a = between(0, PI * 2),
       r = between(100, 320)
     const x = 360 + r * cos(a),
       y = 277 + 0.78 * r * sin(a)
+    if (j % 12 === 0 && r > 165) star(x, y, 2)
     disc(x, y, between(0.25, 1.25), pick(['#b2efc999', '#baf9ec66', '#65dc9977']))
   }
   for (const [x, y, r] of [
@@ -87,21 +90,8 @@ function firmament() {
     [170, 420, 6],
   ]) {
     disc(x, y, r * 0.7, ink)
-    star(x, y, r, paper)
+    star(x, y, r)
   }
-  // A stippled, cross-lined sun behind the branches.
-  const sun = s.createLinearGradient(0, 96, 0, 342)
-  sun.addColorStop(0, '#8ae5be')
-  sun.addColorStop(0.48, '#37a57b')
-  sun.addColorStop(1, '#13563b')
-  s.save()
-  disc(386, 223, 119, sun)
-  s.clip()
-  for (let j = 0; j < 19000; j++) {
-    disc(between(267, 505), between(104, 342), between(0.2, 1.1), pick(['#002d1940', '#dcffe83b']))
-  }
-  for (let y = 108; y < 345; y += 3) line(264, y, 507, y, '#08382270', (y - 100) / 145)
-  s.restore()
   for (let j = 0; j < 98; j++) {
     const x = 360 + between(-1, 1) * between(40, 270),
       y = 424 + between(-1, 1) * between(3, 21)
@@ -131,8 +121,10 @@ function leaf(x, y, a, len, time) {
       d === bend + width ? ey : y,
     )
   }
-  marks.push({ time, path, color })
-  stroke(time, x, y, x + (ex - x) * 0.73, y + (ey - y) * 0.73, 0.55, '#103429')
+  const vein = new Path2D()
+  vein.moveTo(x, y)
+  vein.lineTo(x + (ex - x) * 0.73, y + (ey - y) * 0.73)
+  marks.push({ time, x, y, path, vein, color })
 }
 function segment(x, y, u, v, w, time, root) {
   const a = Math.atan2(v - y, u - x),
@@ -241,6 +233,7 @@ function plant() {
       )
     }
   }
+  for (const mark of marks) mark.root = true
   limb(
     [
       [360, 421, 44],
@@ -380,42 +373,165 @@ function plant() {
     twig(x, y, a, len, w, d, time)
   marks.sort((a, b) => a.time - b.time)
 }
-let frame
+// Each joint samples the same wind field as its neighbours. The trunk bends
+// less than the crown, and a gust reaches the right side a little later.
+function paintMark(m, t, strength) {
+  const { x, y } = m
+  let dx = 0,
+    dy = 0,
+    flutter = 0
+  if (strength && !m.root) {
+    const height = Math.max(0, (412 - y) / 360)
+    const edge = (x - 360) / 280
+    const phase = t * 1.25 - edge * 0.7 - height * 0.5
+    const gust = sin(phase) + 0.32 * sin(2.4 * phase + y * 0.018)
+    const bend = strength * (height * height + edge * edge * 0.45)
+    dx = bend * (10 * gust + 1.6 * sin(3 * t - x * 0.04))
+    dy = bend * edge * (6 * gust + 2 * sin(t * 2.7 + y * 0.05))
+    if (m.path) flutter = strength * (0.12 * gust + 0.09 * sin(5 * t + x * 0.15 + y * 0.07))
+  }
+  if (m.path) {
+    ctx.save()
+    ctx.translate(x + dx, y + dy)
+    ctx.rotate(flutter)
+    ctx.translate(-x, -y)
+    ctx.fillStyle = m.color
+    ctx.fill(m.path)
+    ctx.strokeStyle = '#103429'
+    ctx.lineWidth = 0.55
+    ctx.stroke(m.vein)
+    ctx.restore()
+  } else if (m.berry) {
+    disc(x + dx, y + dy, m.berry, mint, ctx)
+  } else {
+    line(x + dx, y + dy, m.u + dx, m.v + dy, m.c, m.w, ctx)
+  }
+}
+
+plant()
+const drawMoon = prepareMoon()
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const growthDuration = marks.at(-1).time / 0.82
+const crown = marks.filter((m) => !m.root)
+const roots = document.createElement('canvas')
+roots.width = canvas.width
+roots.height = canvas.height
+for (const m of marks) if (m.root) paintMark(m, 0, 0)
+roots.getContext('2d').drawImage(canvas, 0, 0)
+let elapsed = 0
+let plantedAt = 0
+let nextMark = 0
+let last = 0
+let frameId
+
+function paintTree(age) {
+  if (nextMark < marks.length) {
+    while (nextMark < marks.length && marks[nextMark].time <= age * 0.82) {
+      paintMark(marks[nextMark++], 0, 0)
+    }
+    return
+  }
+  const t = Math.max(0, age - growthDuration) / 1000
+  const strength = Math.min(1, t / 1.5)
+  ctx.clearRect(0, 0, 720, 600)
+  ctx.drawImage(roots, 0, 0, 720, 600)
+  for (const mark of crown) paintMark(mark, t, strength)
+}
+
 function replay() {
-  cancelAnimationFrame(frame)
-  ctx.drawImage(sky, 0, 0, 720, 600)
-  const start = performance.now(),
-    reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let i = 0
-  function paint(now) {
-    const time = reduce ? Infinity : (now - start) * 0.82
-    while (i < marks.length && marks[i].time <= time) {
-      const m = marks[i++]
-      if (m.path) {
-        ctx.fillStyle = m.color
-        ctx.fill(m.path)
-      } else if (m.berry) {
-        ctx.beginPath()
-        ctx.arc(m.x, m.y, m.berry, 0, PI * 2)
-        ctx.fillStyle = mint
-        ctx.fill()
-      } else {
-        ctx.beginPath()
-        ctx.moveTo(m.x, m.y)
-        ctx.lineTo(m.u, m.v)
-        ctx.strokeStyle = m.c
-        ctx.lineWidth = m.w
-        ctx.stroke()
+  plantedAt = elapsed
+  nextMark = 0
+  ctx.clearRect(0, 0, 720, 600)
+  paintTree(reduced.matches ? Infinity : 0)
+}
+
+function tick(now) {
+  if (now - last >= 1000 / 32) {
+    elapsed += now - last
+    last = now
+    drawMoon(elapsed)
+    paintTree(elapsed - plantedAt)
+  }
+  frameId = requestAnimationFrame(tick)
+}
+
+function updateMotion() {
+  cancelAnimationFrame(frameId)
+  if (reduced.matches || document.hidden || sky.classList.contains('paused')) return
+  last = performance.now()
+  frameId = requestAnimationFrame(tick)
+}
+
+document.querySelector('#replay').onclick = replay
+reduced.addEventListener('change', () => {
+  if (reduced.matches) replay()
+  else plantedAt = elapsed - growthDuration
+  updateMotion()
+})
+document.addEventListener('visibilitychange', updateMotion)
+new IntersectionObserver(([entry]) => {
+  sky.classList.toggle('paused', !entry.isIntersecting)
+  updateMotion()
+}).observe(sky)
+replay()
+
+// Map a wraparound surface to the visible hemisphere. Only longitude changes
+// with time, so the pole positions and illumination stay fixed.
+function prepareMoon() {
+  const moon = sky.querySelector('.moon canvas').getContext('2d')
+  const size = moon.canvas.width
+  const radius = size / 2
+  const period = 48000
+  const width = 1536
+  const texture = document.createElement('canvas')
+  texture.width = width
+  texture.height = size
+  const pen = texture.getContext('2d')
+  const light = pen.createLinearGradient(0, 0, 0, size)
+  light.addColorStop(0, '#8ae5be')
+  light.addColorStop(0.48, '#37a57b')
+  light.addColorStop(1, '#13563b')
+  pen.fillStyle = light
+  pen.fillRect(0, 0, width, size)
+
+  // Soft patches make the motion legible behind the branches.
+  for (let j = 0; j < 115; j++) {
+    const r = between(7, 65)
+    const x = between(r, width - r)
+    const y = between(0, size)
+    const tint = pen.createRadialGradient(x, y, 0, x, y, r)
+    tint.addColorStop(0, pick(['#053d3280', '#bdffde55']))
+    tint.addColorStop(1, '#30634a00')
+    disc(x, y, r, tint, pen)
+  }
+  for (let j = 0; j < 61000; j++) {
+    disc(between(0, width), between(0, size), between(0.4, 2.2), pick(['#002d1940', '#dcffe83b']), pen)
+  }
+  for (let y = 8; y < size; y += 6) line(0, y, width, y, '#08382270', (y + 8) / 145, pen)
+
+  const source = new Uint32Array(pen.getImageData(0, 0, width, size).data.buffer)
+  const image = moon.createImageData(size, size)
+  const pixels = new Uint32Array(image.data.buffer)
+  const longitude = new Uint16Array(pixels.length)
+  for (let y = 0; y < size; y++) {
+    const span = Math.sqrt(radius ** 2 - (y + 0.5 - radius) ** 2)
+    for (let x = 0; x < size; x++) {
+      const angle = Math.asin(Math.max(-1, Math.min(1, (x + 0.5 - radius) / span)))
+      longitude[y * size + x] = Math.round(width * (0.5 + angle / (2 * PI)))
+    }
+  }
+
+  function draw(offset) {
+    for (let y = 0; y < size; y++) {
+      const end = (y + 1) * size
+      for (let i = y * size; i < end; i++) {
+        // Sampling farther west moves visible features from left to right.
+        pixels[i] = source[y * width + ((longitude[i] - offset + width) % width)]
       }
     }
-    if (i < marks.length) frame = requestAnimationFrame(paint)
+    moon.putImageData(image, 0, 0)
   }
-  frame = requestAnimationFrame(paint)
+
+  draw(0)
+  return (elapsed) => draw(Math.floor(((elapsed % period) * width) / period))
 }
-ctx.lineCap = 'butt'
-plant()
-document.querySelector('#replay').onclick = () => {
-  ctx.clearRect(0, 0, 720, 600)
-  replay()
-}
-replay()

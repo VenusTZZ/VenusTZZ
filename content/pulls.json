@@ -30,20 +30,6 @@
       "title": "Fix precision loss when gathering quantized frozen weights"
     },
     {
-      "repo": "sfc-gh-truwase/DeepSpeed",
-      "number": 2,
-      "date": "2026-12-01",
-      "state": "merged",
-      "title": "Pinned offload blog: add Ascend 910B results"
-    },
-    {
-      "repo": "sfc-gh-truwase/DeepSpeedExamples",
-      "number": 3,
-      "date": "2026-12-01",
-      "state": "open",
-      "title": "Add Ascend NPU pin-memory benchmark scripts"
-    },
-    {
       "repo": "deepspeedai/DeepSpeed",
       "number": 9065,
       "date": "2026-11-12",
@@ -56,13 +42,6 @@
       "date": "2026-11-12",
       "state": "merged",
       "title": "Fix replicated K/V all-reduce to run once per accumulation window"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 74,
-      "date": "2026-11-11",
-      "state": "merged",
-      "title": "Resume Ascend Triton wheel download in NPU CI"
     },
     {
       "repo": "deepspeedai/DeepSpeed",
@@ -79,13 +58,6 @@
       "title": "[NPU] Fix the fused LAMB step and inference int4/int8 dequantization on Ascend"
     },
     {
-      "repo": "Ascend/Ascend-CI",
-      "number": 73,
-      "date": "2026-11-09",
-      "state": "merged",
-      "title": "Fix skipped sequential phase and install Ascend Triton in NPU CI"
-    },
-    {
       "repo": "deepspeedai/DeepSpeed",
       "number": 9041,
       "date": "2026-11-09",
@@ -93,74 +65,11 @@
       "title": "Use C++20 for CUDA/ROCm op builders on torch 2.12+"
     },
     {
-      "repo": "Ascend/Ascend-CI",
-      "number": 72,
-      "date": "2026-11-06",
-      "state": "merged",
-      "title": "Avoid HCCL port conflicts in NPU CI"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 71,
-      "date": "2026-11-06",
-      "state": "merged",
-      "title": "Add sharded audit and pass-rate stats"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 70,
-      "date": "2026-11-05",
-      "state": "merged",
-      "title": "Add NPU audit mode and cap test hangs at five minutes"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 69,
-      "date": "2026-11-05",
-      "state": "merged",
-      "title": "Expose runner NPUs in DeepSpeed CI workflows"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 68,
-      "date": "2026-11-05",
-      "state": "merged",
-      "title": "Split NPU PR CI from full-suite nightly"
-    },
-    {
       "repo": "deepspeedai/DeepSpeed",
       "number": 8995,
       "date": "2026-11-03",
       "state": "merged",
       "title": "Fix quantized storage of nontrainable weights in ZeRO-3"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 67,
-      "date": "2026-11-02",
-      "state": "merged",
-      "title": "Install Ascend Triton backend for compile monitoring"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 66,
-      "date": "2026-11-02",
-      "state": "merged",
-      "title": "Skip slow multi-rank GPTBigCode test in DeepSpeed nightly"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 65,
-      "date": "2026-11-02",
-      "state": "merged",
-      "title": "Add DeepSpeed NPU CI workflows for Ascend-CI"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 64,
-      "date": "2026-11-02",
-      "state": "merged",
-      "title": "Add NPU unit, torch.compile, and nightly triage workflows"
     },
     {
       "repo": "deepspeedai/DeepSpeed",
@@ -175,20 +84,6 @@
       "date": "2026-10-31",
       "state": "merged",
       "title": "Fix AutoTP multi-query GPTBigCode training at TP > 1"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 63,
-      "date": "2026-10-30",
-      "state": "merged",
-      "title": "Deepspeed ci upstream test"
-    },
-    {
-      "repo": "Ascend/Ascend-CI",
-      "number": 62,
-      "date": "2026-10-30",
-      "state": "merged",
-      "title": "Add DeepSpeed source CI workflow for Ascend NPU"
     },
     {
       "repo": "deepspeedai/DeepSpeed",
@@ -210,20 +105,6 @@
       "date": "2026-10-20",
       "state": "open",
       "title": "[Triton] Make the Triton device guards accelerator-agnostic and dispatch platform kernels"
-    },
-    {
-      "repo": "sfc-gh-truwase/DeepSpeedExamples",
-      "number": 1,
-      "date": "2026-10-16",
-      "state": "merged",
-      "title": "Add accelerate general support to the saved-activation and activation-checkpoint pin benchmarks"
-    },
-    {
-      "repo": "cosdt-ci-test/workflows",
-      "number": 718,
-      "date": "2026-10-15",
-      "state": "closed",
-      "title": "Tgi/upstream doc monitor"
     },
     {
       "repo": "deepspeedai/DeepSpeed",
@@ -261,13 +142,6 @@
       "title": "[docs] 新增 tgi：昇腾 NPU 快速上手 & 支持 tgi 的 quick start 文档测试看护"
     },
     {
-      "repo": "cosdt-ci-test/workflows",
-      "number": 599,
-      "date": "2026-09-20",
-      "state": "closed",
-      "title": "tgi: follow-up — track cosdt-ci-test fork + fix roll/tgi registry crosstalk"
-    },
-    {
       "repo": "cosdt-ci-test/text-generation-inference",
       "number": 1,
       "date": "2026-09-20",
@@ -280,13 +154,6 @@
       "date": "2026-09-20",
       "state": "merged",
       "title": "Implement graph operations for NPU accelerator"
-    },
-    {
-      "repo": "cosdt-ci-test/workflows",
-      "number": 567,
-      "date": "2026-09-18",
-      "state": "merged",
-      "title": "[tgi] quick-start：Ascend NPU 单卡基线 + 双卡 HCCL 张量并行"
     },
     {
       "repo": "deepspeedai/DeepSpeed",

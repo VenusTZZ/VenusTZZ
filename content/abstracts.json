@@ -96,116 +96,11 @@
       "summary": "Compute correction from the current step and betas so checkpoint restores match uninterrupted training."
     }
   },
-  "sfc-gh-truwase/DeepSpeed": {
-    "2": {
-      "zh": "补充昇腾 910B 卸载实测",
-      "summaryZh": "在锁页内存卸载技术文章中补充 910B 数据，便于对照不同设备的表现。",
-      "summary": "Document the 910B measurements alongside the other pinned offload results."
-    }
-  },
-  "sfc-gh-truwase/DeepSpeedExamples": {
-    "1": {
-      "zh": "激活卸载基准跨设备支持",
-      "summaryZh": "把 CUDA 专用调用换成加速器接口，允许外部选择锁页内存后端。",
-      "summary": "Use accelerator APIs in activation benchmarks and respect the selected pinning backend."
-    },
-    "3": {
-      "zh": "NPU 锁页内存基准",
-      "summaryZh": "增加昇腾运行脚本和兼容层，在 NPU 上复用锁页内存测试。",
-      "summary": "Add wrappers and a compatibility layer to run the pinning benchmarks on Ascend."
-    }
-  },
-  "Ascend/Ascend-CI": {
-    "62": {
-      "zh": "预验证 DeepSpeed 源码 CI",
-      "summaryZh": "在 Ascend-CI 中先验证面向上游的 NPU 测试流程。",
-      "summary": "Stage source-based NPU tests in Ascend-CI before proposing them upstream."
-    },
-    "63": {
-      "zh": "验证上游 CI 接入",
-      "summaryZh": "把上游测试接入主分支，验证新工作流的触发路径。",
-      "summary": "Exercise the upstream test workflow on the main branch.",
-      "en": "Test the upstream DeepSpeed CI workflow"
-    },
-    "64": {
-      "zh": "NPU 测试与夜间诊断",
-      "summaryZh": "将常规单测、编译验证和夜间失败分析拆成独立任务。",
-      "summary": "Separate routine unit checks, compilation and nightly failure triage."
-    },
-    "65": {
-      "zh": "DeepSpeed 上游测试工作流",
-      "summaryZh": "为昇腾环境加入冒烟测试、完整单测和编译检查。",
-      "summary": "Exercise smoke tests, full unit suites and compilation checks on Ascend."
-    },
-    "66": {
-      "zh": "调整夜间多卡测试范围",
-      "summaryZh": "从旧版夜间任务中排除耗时的 GPTBigCode 多卡用例，缩短回归周期。",
-      "summary": "Exclude a slow multi-rank case from the older nightly AutoTP suite."
-    },
-    "67": {
-      "zh": "补全编译测试的 Triton 后端",
-      "summaryZh": "为 torch.compile 测试安装配套版本的 Triton 和昇腾后端。",
-      "summary": "Pair Triton with its matching Ascend backend for torch.compile checks."
-    },
-    "68": {
-      "zh": "区分 PR 测试与夜间回归",
-      "summaryZh": "PR 优先验证 NPU 相关路径，完整套件留给夜间任务执行。",
-      "summary": "Run focused checks on incoming changes and reserve full test coverage for nightly runs."
-    },
-    "69": {
-      "zh": "让测试任务识别 NPU",
-      "summaryZh": "将运行器上的昇腾设备暴露给 DeepSpeed 工作流，使测试能访问硬件。",
-      "summary": "Make runner devices visible to DeepSpeed jobs so tests can use the installed hardware."
-    },
-    "70": {
-      "zh": "限制测试挂起时间",
-      "summaryZh": "增加 NPU 审计模式，为无响应的测试设置五分钟上限。",
-      "summary": "Collect NPU audit results while limiting the time a stuck test can hold the runner."
-    },
-    "71": {
-      "zh": "分片审计与通过率",
-      "summaryZh": "把测试集分片执行，汇总通过率，方便定位失败集中的分片。",
-      "summary": "Split the audit into shards and report pass rates to narrow down failures."
-    },
-    "72": {
-      "zh": "HCCL 端口隔离",
-      "summaryZh": "避免并发运行的 NPU 通信测试争用相同的端口。",
-      "summary": "Prevent concurrent distributed test jobs from competing for communication ports."
-    },
-    "73": {
-      "zh": "恢复串行测试阶段",
-      "summaryZh": "修正流水线提前退出的问题，并为 NPU 测试安装昇腾版 Triton。",
-      "summary": "Keep the serial test phase running after parallel tests and install Triton for Ascend."
-    },
-    "74": {
-      "zh": "Triton 安装包断点续传",
-      "summaryZh": "让全量测试从上次中断的位置继续下载，减少镜像连接波动导致的失败。",
-      "summary": "Resume an interrupted wheel download rather than restarting the full transfer."
-    }
-  },
   "vllm-project/vllm-ascend": {
     "19504": {
       "zh": "vLLM 昇腾锁页内存测试",
       "summaryZh": "提供手动触发的工作流，在 NPU 上采集锁页内存基准数据。",
       "summary": "Provide a manual workflow for collecting pin-memory measurements on NPU hardware."
-    }
-  },
-  "cosdt-ci-test/workflows": {
-    "567": {
-      "zh": "验证单卡与双卡 TGI 推理",
-      "summaryZh": "用单卡基线和双卡 HCCL 张量并行检查快速上手流程。",
-      "summary": "Check the single-device baseline and two-device tensor parallelism in the quick start.",
-      "en": "Test TGI on one NPU and with two-device tensor parallelism"
-    },
-    "599": {
-      "zh": "隔离 TGI 与 roll 的示例注册",
-      "summaryZh": "切换到组织维护的分支，修复两个项目的示例被错误关联的问题。",
-      "summary": "Track the organization fork and restore separate example registrations for roll and TGI."
-    },
-    "718": {
-      "zh": "跟踪 TGI 上游文档",
-      "summaryZh": "为快速上手流程登记上游来源，以便跟踪文档变化。",
-      "summary": "Register the upstream quick-start source for documentation monitoring."
     }
   },
   "Ascend/docs": {
