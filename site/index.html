@@ -58,7 +58,11 @@
                 <path d="M9 13C39 -6 39 22 22 33" stroke="#245849" stroke-width="3"/>
               </g>
             </defs>
-            <g transform="translate(616 84)">
+            <path class="root-water" fill="none" stroke="#a4ffe6" stroke-width="2.3"
+                  stroke-linecap="round" pathLength="1" stroke-dasharray=".17 1" opacity="0"/>
+            <g class="watering" visibility="hidden">
+              <ellipse class="jug-shadow" cx="64" cy="0" rx="50" ry="4" fill="#07150f"/>
+              <path d="M21 0H107M33 3H85M98 3h14" stroke="#92d8b1" stroke-width=".75" opacity=".52"/>
               <g class="pitcher" stroke="#b9e8c9" stroke-width="1.3" stroke-linejoin="round">
                 <use href="#handle"/>
                 <use href="#handle" transform="scale(-1 1)"/>
@@ -71,9 +75,9 @@
                 <ellipse cy="1" rx="15" ry="3.6" fill="#123732" stroke-width="2"/>
               </g>
               <g class="pour" stroke-linecap="round">
-                <path d="M0 0Q-25 9 -32 109" pathLength="1" stroke="url(#water)" stroke-width="3.6"/>
-                <path d="M1 0Q-18 10 -28 109" pathLength="1" stroke="url(#water)" stroke-width="1.1"/>
-                <path d="M-2 0Q-30 12 -36 109" pathLength="1" stroke="url(#water)" stroke-width=".85"/>
+                <path d="M35 -22Q15 -21 0 0" pathLength="1" stroke="url(#water)" stroke-width="3.4"/>
+                <path d="M35 -20Q17 -18 2 0" pathLength="1" stroke="#87e7db" stroke-width=".9"/>
+                <ellipse class="ripple" rx="12" ry="2.5" stroke="#a2f1e5" stroke-width="1"/>
                 <g class="droplets" fill="#c1fff2"/>
               </g>
             </g>

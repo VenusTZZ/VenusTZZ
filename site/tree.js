@@ -68,8 +68,15 @@ function firmament() {
     const a = (i * PI) / 48
     const major = i % 8 === 0
     const tip = major ? 153 : i % 2 === 0 ? 159 : 163
-    line(cos(a) * 167, sin(a) * 167, cos(a) * tip, sin(a) * tip,
-      major ? '#b7f4d8bd' : '#89dcbb88', major ? 1.3 : 0.8, inner)
+    line(
+      cos(a) * 167,
+      sin(a) * 167,
+      cos(a) * tip,
+      sin(a) * tip,
+      major ? '#b7f4d8bd' : '#89dcbb88',
+      major ? 1.3 : 0.8,
+      inner,
+    )
     if (major) disc(cos(a) * 175, sin(a) * 175, 1.8, '#a9efcbcc', inner)
   }
   line(360, 23, 360, 569, '#77d5a766')
@@ -117,6 +124,7 @@ function firmament() {
 // and paint only new sections on each frame, including the inner grain of the bark.
 const marks = []
 const branches = []
+const waterRoutes = []
 function stroke(time, x, y, u, v, w, c) {
   marks.push({ time, x, y, u, v, w, c })
 }
@@ -220,7 +228,7 @@ function twig(x, y, a, len, w, depth, start, parent = null) {
 }
 
 // Catmull-Rom interpolation keeps the main limbs continuous through their forks.
-function limb(points, start, root = false) {
+function limb(points, start, root = false, route = null) {
   let [x, y] = points[0],
     time = start
   for (let i = 1; i < points.length; i++) {
@@ -240,6 +248,7 @@ function limb(points, start, root = false) {
               p[j] +
               t * (2 * p[j] - 5 * q[j] + 4 * r[j] - z[j] + t * (3 * (q[j] - r[j]) + z[j] - p[j]))),
       )
+      if (route) route.push([u, v])
       time += Math.hypot(u - x, v - y) * 3
       segment(x, y, u, v, q[2] + (r[2] - q[2]) * t, time, root)
       x = u
@@ -271,10 +280,13 @@ function plantRoots() {
     [[357,470,2],[342,485,1.4],[333,510,.45]],
     [[364,494,1.6],[381,504,1],[389,520,.45]],
   ]
-  for (const path of paths) {
+  // Only the four outer roots have enough space for a fallen pitcher.
+  paths.forEach((path, index) => {
     const [x, y] = path[0]
-    limb(path, Math.hypot(x - 360, y - 414) * 3.5, true)
-  }
+    const route = index < 4 ? [] : null
+    limb(path, Math.hypot(x - 360, y - 414) * 3.5, true, route)
+    if (route) waterRoutes.push(route)
+  })
   for (const mark of marks) mark.root = true
 }
 
@@ -512,7 +524,7 @@ function paintMark(m, t, strength) {
 
 plant()
 const drawMoon = prepareMoon()
-const waterTree = preparePitcher()
+const pitcher = preparePitcher()
 const art = document.querySelector('.art')
 const growthDuration = marks[marks.length - 1].time / 0.82
 const crown = marks.filter((m) => !m.root)
@@ -587,7 +599,7 @@ function replay() {
   nextMark = 0
   ctx.clearRect(0, 0, 720, 600)
   paintTree(0)
-  waterTree(0)
+  pitcher.drop()
 }
 
 function tick(now) {
@@ -597,7 +609,7 @@ function tick(now) {
     last = now
     drawMoon(elapsed)
     paintTree(elapsed - plantedAt)
-    waterTree(elapsed - plantedAt)
+    pitcher.draw((elapsed - plantedAt) / growthDuration)
   }
   frameId = requestAnimationFrame(tick)
 }
@@ -621,56 +633,114 @@ if ('IntersectionObserver' in window) {
 replay()
 updateMotion()
 
-// The rim stays at the origin. The streams take 460 ms to reach the leaves,
-// then the last drops finish falling even as the pitcher tilts back up.
+// A landing is defined by the point where water reaches an actual root.
+// Mirror the local scene on the left so the mouth always points inward.
 function preparePitcher() {
-  const jug = document.querySelector('.pitcher')
-  const streams = document.querySelectorAll('.pour path')
-  const spray = document.querySelector('.droplets')
-  const drops = Array.from({ length: 12 }, () => {
+  const scene = document.querySelector('.watering')
+  const jug = scene.querySelector('.pitcher')
+  const shadow = scene.querySelector('.jug-shadow')
+  const pour = scene.querySelector('.pour')
+  const streams = pour.querySelectorAll('path')
+  const ripple = pour.querySelector('.ripple')
+  const pulse = document.querySelector('.root-water')
+  const spray = pour.querySelector('.droplets')
+  const drops = Array.from({ length: 7 }, (_, i) => {
     const drop = document.createElementNS(spray.namespaceURI, 'ellipse')
+    drop.setAttribute('rx', i >= 3 ? 0.95 : 1.25)
+    drop.setAttribute('ry', 1.25)
     spray.append(drop)
     return drop
   })
   const clamp = (x) => Math.max(0, Math.min(1, x))
   const ease = (x) => 0.5 - 0.5 * cos(PI * clamp(x))
-  return (age) => {
-    const t = (age / 1000) % 8.5
-    const tilt = ease((t - 0.38) / 1.45) - ease((t - 5.08) / 1.65)
-    jug.setAttribute('transform', `rotate(${-56 - 60 * tilt + 2 * sin((t * 4 * PI) / 8.5)})`)
-    const start = 1.4,
-      stop = 5.63
-    const front = clamp((t - start) / 0.46)
-    const tail = clamp((t - stop) / 0.46)
-    // Approximate the distance travelled under gravity along the arc.
-    const distance = (p) => p * (0.25 + 0.75 * p)
-    for (const stream of streams) {
-      stream.style.opacity = front > tail ? 1 : 0
-      stream.setAttribute(
-        'stroke-dasharray',
-        `0 ${distance(tail)} ${distance(front) - distance(tail)} 2`,
+  const landings = waterRoutes.flatMap((route) =>
+    route.map(([x, y], index) => ({ x, y, route, index })).filter(({ x }) => Math.abs(x - 360) > 112),
+  )
+  let previousX = 0
+  let height = 0
+
+  function drop() {
+    // Use a separate random source so replay keeps the same tree.
+    const sites = landings.filter(({ x }) => Math.abs(x - previousX) > 22)
+    const { x, y, route, index } = sites[Math.floor(Math.random() * sites.length)]
+    previousX = x
+    height = y + 85
+    scene.setAttribute('transform', `translate(${x} ${y}) scale(${Math.sign(x - 360)} 1)`)
+    pulse.setAttribute(
+      'd',
+      'M' +
+        route
+          .slice(0, index + 1)
+          .reverse()
+          .join(' L'),
+    )
+    draw(0)
+    scene.setAttribute('visibility', 'visible')
+  }
+
+  const touchdown = 0.37
+  const settled = 0.74
+
+  function draw(progress) {
+    // Land on the foot, tip over the belly, then rock back on the handle.
+    const fall = clamp(progress / touchdown)
+    const roll = clamp((progress - touchdown) / (settled - touchdown))
+    const turn =
+      12 +
+      13 * fall +
+      98 * ease(roll / 0.46) -
+      31 * ease((roll - 0.46) / 0.24) +
+      14 * ease((roll - 0.7) / 0.18) -
+      4 * ease((roll - 0.88) / 0.12)
+    const angle = (turn * PI) / 180
+    const hop = clamp(roll / 0.24)
+    const lift = height * (1 - fall * fall) + 7 * 4 * hop * (1 - hop)
+
+    // Project the contact points around the bottle centre (0, 38) onto the
+    // ground normal so the silhouette stays above the soil as it rolls.
+    const contact =
+      0.9 *
+      Math.max(
+        12 * sin(angle) + 38 * cos(angle),
+        25 * sin(angle) + 4 * cos(angle),
+        31.4 * sin(angle) - 24 * cos(angle),
+        15 * sin(angle) - 38 * cos(angle),
       )
-    }
-    drops.forEach((drop, i) => {
-      const splash = i >= 6
-      const duration = splash ? 0.37 : 0.46
-      const since = t - start - (splash ? 0.46 : 0)
-      const p = (((since / duration + i / 6) % 1) + 1) % 1
-      const emitted = since - p * duration
-      if (emitted < 0 || emitted > stop - start) {
-        drop.setAttribute('opacity', 0)
-        return
-      }
+    const centre = 35 + 34.2 * sin((102 * PI) / 180) + 0.48 * (102 - turn)
+    jug.setAttribute(
+      'transform',
+      `translate(${centre} ${-contact - lift}) rotate(${-turn}) scale(.9) translate(0 -38)`,
+    )
+    shadow.setAttribute('cx', centre)
+    shadow.setAttribute('rx', 20 + 20 * sin(angle))
+    shadow.setAttribute('opacity', 0.8 * Math.exp(-lift / 36))
+
+    const t = ((progress - settled) * growthDuration) / 1000
+    const front = clamp(t / 0.48)
+    const flow = ease(t / 1.2)
+    pour.setAttribute('opacity', ease(t / 0.36))
+    for (const path of streams) path.setAttribute('stroke-dasharray', `${front} 1`)
+    streams[0].setAttribute('stroke-width', 1 + flow * (1.9 + 0.45 * sin(3 * t)))
+    const wet = Math.max(0, t - 0.48)
+    const wave = (wet / 1.6) % 1
+    ripple.setAttribute('rx', 3 + 15 * wave)
+    ripple.setAttribute('opacity', 0.75 * sin(PI * wave))
+    const travel = (wet / 3.5) % 1
+    pulse.setAttribute('stroke-dashoffset', 0.17 - travel * 1.17)
+    pulse.setAttribute('opacity', 0.82 * sin(PI * travel))
+
+    drops.forEach((dot, i) => {
+      const splash = i >= 3
+      const p = ((splash ? wet : Math.max(0, t)) / 0.65 + i * 0.37) % 1
       const side = i % 2 ? 1 : -1
-      const x = splash ? -32 + side * (8 + i) * p : -50 * p + 18 * p * p + side * (2 + i) * p
-      const y = splash ? 109 - (45 + 9 * (i % 3)) * p + 70 * p * p : 18 * p + 91 * p * p
-      drop.setAttribute('cx', x)
-      drop.setAttribute('cy', y)
-      drop.setAttribute('rx', splash ? 1.2 : 1)
-      drop.setAttribute('ry', splash ? 1.4 : 2.6)
-      drop.setAttribute('opacity', sin(PI * p))
+      const dx = splash ? side * (7 + i) * p : 35 - 40 * p + 5 * p * p
+      const dy = splash ? -(22 + 2 * i) * p * (1 - p) : -22 + 2 * p + 20 * p * p
+      dot.setAttribute('cx', dx)
+      dot.setAttribute('cy', dy)
+      dot.setAttribute('opacity', sin(PI * p) * (splash ? ease(wet / 0.32) : flow))
     })
   }
+  return { drop, draw }
 }
 
 // Map a wraparound surface to the visible hemisphere. Only longitude changes
