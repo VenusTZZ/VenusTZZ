@@ -54,6 +54,18 @@ body:has(.ask) {
   width: 23px;
   height: 23px;
   color: var(--sprig);
+  transform-origin: 9% 90%;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ask-launch:hover .sprig {
+    animation: sprig-sway .65s ease-in-out;
+  }
+}
+@keyframes sprig-sway {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-13deg); }
+  60% { transform: rotate(6deg); }
+  82% { transform: rotate(-2deg); }
 }
 .ask strong {
   font-size: 15px;
