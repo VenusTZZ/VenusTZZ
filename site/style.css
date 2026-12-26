@@ -549,9 +549,20 @@ footer {
 .select.selected::after {
   content: '';
   position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: currentColor;
+  inset: auto -4px 2px -3px;
+  height: 12px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none' fill='%238ae2a9'%3E%3Cpath d='M1 9Q18 5 73 7Q97 8 113 5Q99 10 65 8Q22 8 1 10ZM19 10Q50 7 86 10Q50 9 19 11Z'/%3E%3Cpath d='M105 7Q110 1 118 1Q115 6 105 7M97 8Q101 7 112 11Q102 12 97 8'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .projects [aria-pressed='true']::after,
+  .select.selected::after {
+    animation: draw-twig .3s ease-out;
+  }
+}
+@keyframes draw-twig {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 .select span {
   white-space: nowrap;

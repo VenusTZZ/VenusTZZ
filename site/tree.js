@@ -40,52 +40,55 @@ function star(x, y, r) {
   node.style.animationDelay = -(x + y * 2) / 37 + 's'
   sky.append(node)
 }
+
+// Ink arcs leave a fine, uneven edge and lift off the paper at either end.
+function penArc(ctx, radius, start, span, weight, color) {
+  const n = Math.ceil(radius * span / 3)
+  const phase = between(0, 2 * PI)
+  ctx.beginPath()
+  for (const side of [1, -1]) {
+    for (let j = 0; j <= n; j++) {
+      const t = side === 1 ? j / n : 1 - j / n
+      const a = start + span * t
+      const drift = 1.25 * sin(5 * a + phase) + 0.42 * sin(17 * a - phase)
+      const pressure = weight * sin(PI * t) ** 0.55 * between(0.35, 0.65)
+      const r = radius + drift + side * pressure
+      ctx.lineTo(r * cos(a), r * sin(a))
+    }
+  }
+  ctx.fillStyle = color
+  ctx.fill()
+}
+
+// Thin, broken circles with enough landmarks to see the opposite rotations.
+function drawDial(selector, radius, divisions, outer) {
+  const ctx = sky.querySelector(selector).getContext('2d')
+  ctx.translate(ctx.canvas.width / 2, ctx.canvas.height / 2)
+  ctx.scale(2, 2)
+  const step = (2 * PI) / divisions
+  for (let i = 0; i < divisions; i++) {
+    const a = i * step
+    penArc(ctx, radius, a + 0.02, step - 0.04, outer ? 1.3 : 1, outer ? '#91dbafa8' : '#8cd9ab86')
+    if (outer) {
+      const tip = radius + (i % 3 === 0 ? 9 : 5)
+      line(radius * cos(a), radius * sin(a), tip * cos(a), tip * sin(a), '#a3dfbcb8', 1, ctx)
+    } else {
+      disc(radius * cos(a), radius * sin(a), 2, '#a6e6c3ca', ctx)
+    }
+  }
+}
+
 function firmament() {
   const glow = s.createRadialGradient(374, 245, 20, 374, 245, 245)
   glow.addColorStop(0, '#22875880')
   glow.addColorStop(1, '#21a67500')
   disc(374, 245, 268, glow)
-  // Both plates rotate around (360, 277), leaving the crosshairs fixed.
-  const outer = sky.querySelector('.gear').getContext('2d')
-  const inner = sky.querySelector('.gear-inner').getContext('2d')
-  for (const gear of [outer, inner]) {
-    gear.translate(gear.canvas.width / 2, gear.canvas.height / 2)
-    gear.scale(2, 2)
-  }
-  for (const r of [167, 184, 208, 212, 240]) {
-    const gear = r <= 184 ? inner : outer
-    gear.beginPath()
-    gear.setLineDash(r === 240 || r === 184 ? [2, 5] : [])
-    gear.arc(0, 0, r, 0, PI * 2)
-    gear.strokeStyle = r === 208 ? '#77d5a799' : '#82cba95f'
-    gear.lineWidth = 0.75
-    gear.stroke()
-  }
-  outer.setLineDash([])
-  inner.setLineDash([])
-  // Inward-facing teeth, with a longer marker every eighth division.
-  for (let i = 0; i < 96; i++) {
-    const a = (i * PI) / 48
-    const major = i % 8 === 0
-    const tip = major ? 153 : i % 2 === 0 ? 159 : 163
-    line(
-      cos(a) * 167,
-      sin(a) * 167,
-      cos(a) * tip,
-      sin(a) * tip,
-      major ? '#b7f4d8bd' : '#89dcbb88',
-      major ? 1.3 : 0.8,
-      inner,
-    )
-    if (major) disc(cos(a) * 175, sin(a) * 175, 1.8, '#a9efcbcc', inner)
-  }
-  line(360, 23, 360, 569, '#77d5a766')
-  line(27, 277, 693, 277, '#77d5a766')
-  for (let j = 0; j < 188; j++) {
-    const a = (j * PI) / 94,
-      r = between(216, 224) + (j % 4 ? 0 : between(7, 37))
-    line(cos(a) * 214, sin(a) * 214, cos(a) * r, sin(a) * r, '#89dcbb88', 0.8, outer)
-  }
+  drawDial('.gear', 218, 12, true)
+  drawDial('.gear-inner', 170, 5, false)
+  line(360, 23, 360, 569, '#77d5a744')
+  line(27, 277, 693, 277, '#77d5a744')
+  // Keep the original stars, roots and moon independent of the pen strokes.
+  seed = 438968291
   for (let j = 0; j < 560; j++) {
     const a = between(0, PI * 2),
       r = between(100, 320)
