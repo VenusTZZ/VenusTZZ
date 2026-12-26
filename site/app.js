@@ -43,6 +43,38 @@ function updateThemeButton() {
   button.setAttribute('aria-label', button.title)
 }
 
+function toggleTheme(event) {
+  const root = document.documentElement
+  const apply = () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'
+    updateThemeButton()
+    try {
+      localStorage.setItem('venus-theme', root.dataset.theme)
+    } catch {}
+  }
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    apply()
+    return
+  }
+
+  // Anchor both pointer and keyboard transitions to the centre of the icon.
+  const button = event.currentTarget
+  const { left, top, width, height } = button.getBoundingClientRect()
+  root.style.setProperty('--theme-origin', `${left + width / 2}px ${top + height / 2}px`)
+  const transition = document.startViewTransition(apply)
+
+  // Some browsers hit-test the transition snapshot instead of the button.
+  const repeat = ({ target, clientX, clientY }) => {
+    if (target !== root) return
+    const box = button.getBoundingClientRect()
+    if (clientX >= box.left && clientX <= box.right && clientY >= box.top && clientY <= box.bottom) {
+      button.click()
+    }
+  }
+  root.addEventListener('click', repeat)
+  transition.finished.finally(() => root.removeEventListener('click', repeat))
+}
+
 function restoreTheme() {
   try {
     document.documentElement.dataset.theme = localStorage.getItem('venus-theme') === 'light' ? 'light' : 'dark'
@@ -75,14 +107,7 @@ function shell() {
     <button id="theme" type="button"></button>
     <a class="github" href="${github}" ${external} aria-label="GitHub">${icon('github')}<span>GitHub</span>${icon('out')}</a>`
   updateThemeButton()
-  $('#theme').onclick = () => {
-    const root = document.documentElement
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'
-    updateThemeButton()
-    try {
-      localStorage.setItem('venus-theme', root.dataset.theme)
-    } catch {}
-  }
+  $('#theme').onclick = toggleTheme
   $('#lang').onclick = () => {
     zh = !zh
     try {

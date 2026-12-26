@@ -177,6 +177,45 @@ nav a.active {
   width: 20px;
   height: 20px;
 }
+/* The soft edge travels to the farthest corner, even on a tall phone. */
+@property --theme-radius {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  mask-image: radial-gradient(circle farthest-corner at var(--theme-origin),
+    black calc(var(--theme-radius) - 6%), transparent var(--theme-radius));
+  animation: reveal-theme .54s cubic-bezier(.32, .04, .24, 1) both;
+}
+@keyframes reveal-theme {
+  to { --theme-radius: 106%; }
+}
+:root:active-view-transition :is(a, button, .select) {
+  transition: none;
+}
+:root:active-view-transition #theme svg {
+  animation: turn-icon .42s ease-out both;
+}
+@keyframes turn-icon {
+  from { transform: rotate(-55deg) scale(.6); }
+  to { transform: none; }
+}
+@supports not selector(::view-transition-new(root)) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root {
+      transition: background-color .25s, color .25s;
+    }
+  }
+}
 .github svg:last-child,
 footer svg,
 .end svg {
