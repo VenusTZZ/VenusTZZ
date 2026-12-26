@@ -9,6 +9,9 @@
     />
     <title>Venus · Engineering Journal</title>
     <script>
+      try {
+        if (localStorage.getItem('venus-theme') === 'light') document.documentElement.dataset.theme = 'light'
+      } catch {}
       // Set before first paint. Deep links and history navigation keep their scroll position.
       if (!location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
         document.documentElement.classList.add('opening', 'pending')

@@ -35,6 +35,27 @@ const states = () => ({
   closed: t('Closed', '已关闭'),
 })
 
+function updateThemeButton() {
+  const light = document.documentElement.dataset.theme === 'light'
+  const button = $('#theme')
+  button.innerHTML = icon(light ? 'moon' : 'sun')
+  button.title = light ? t('Switch to dark mode', '切换到黑夜模式') : t('Switch to light mode', '切换到白天模式')
+  button.setAttribute('aria-label', button.title)
+}
+
+function restoreTheme() {
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem('venus-theme') === 'light' ? 'light' : 'dark'
+  } catch {}
+  updateThemeButton()
+}
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) restoreTheme()
+})
+window.addEventListener('storage', (event) => {
+  if (event.key === 'venus-theme' || event.key === null) restoreTheme()
+})
+
 function shell() {
   document.documentElement.lang = t('en', 'zh-CN')
   document.title = library
@@ -51,7 +72,17 @@ function shell() {
       <a class="${library ? 'active' : ''}" href="${home}notes/">${t('Notes', '笔记')}</a>
     </nav>
     <button id="lang">${icon('globe')}${t('中文', 'EN')}</button>
+    <button id="theme" type="button"></button>
     <a class="github" href="${github}" ${external} aria-label="GitHub">${icon('github')}<span>GitHub</span>${icon('out')}</a>`
+  updateThemeButton()
+  $('#theme').onclick = () => {
+    const root = document.documentElement
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'
+    updateThemeButton()
+    try {
+      localStorage.setItem('venus-theme', root.dataset.theme)
+    } catch {}
+  }
   $('#lang').onclick = () => {
     zh = !zh
     try {

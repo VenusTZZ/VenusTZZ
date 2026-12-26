@@ -1,4 +1,6 @@
 const paths = {
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
+  moon: 'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
   compose: 'M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M9 15l1-4 9-9 3 3-9 9-4 1Z',
   close: 'M5 5l14 14M19 5 5 19',
   plus: 'M4 12h16M12 4v16',
@@ -24,5 +26,5 @@ export const sprig = `<svg class="sprig" aria-hidden="true" viewBox="0 0 44 44" 
   <path d="M3 40Q14 28 21 22T39 6C30 19 18 23 4 42Z"/>
   <path d="M12 31C12 20 3 21 7 9C10 16 18 16 12 31ZM19 24C23 17 13 12 22 3C21 10 29 12 19 24ZM28 17Q30 5 42 4Q40 13 28 17Z"/>
   <path d="M11 32C19 26 24 36 33 30Q26 41 11 32ZM21 23C29 17 34 23 42 18Q34 29 21 23Z"/>
-  <path d="M12 28L9 17M20 21L22 11M30 15L39 7M15 32L27 33M24 23L35 22" fill="none" stroke="#12231b" stroke-width=".9"/>
+  <path d="M12 28L9 17M20 21L22 11M30 15L39 7M15 32L27 33M24 23L35 22" fill="none" stroke="var(--bg)" stroke-width=".9"/>
 </svg>`

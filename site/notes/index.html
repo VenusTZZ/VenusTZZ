@@ -8,6 +8,11 @@
       content="Interactive guides to distributed training, quantization and inference on Ascend NPUs."
     />
     <title>Interactive notes · Venus</title>
+    <script>
+      try {
+        if (localStorage.getItem('venus-theme') === 'light') document.documentElement.dataset.theme = 'light'
+      } catch {}
+    </script>
     <link rel="icon" href="../venus.svg" />
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="../ask.css" />

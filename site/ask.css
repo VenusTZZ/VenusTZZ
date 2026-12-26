@@ -8,11 +8,31 @@ body:has(.ask) {
   overflow: hidden;
 }
 .ask {
+  --launcher: #14221b;
+  --launcher-hover: #182a21;
+  --dialog: #101d17;
+  --field: #16271f;
+  --bubble: #20392e;
+  --sprig: #97dfb1;
+  --focus: #74b493;
+  --shadow: #030b0880;
+  --backdrop: #030b08a3;
   --bottom: calc(20px + env(safe-area-inset-bottom));
   font-size: 14px;
   margin-top: 24px;
   height: 52px;
   text-align: left;
+}
+[data-theme='light'] .ask {
+  --launcher: #fffef9;
+  --launcher-hover: #edf3e9;
+  --dialog: #fffef9;
+  --field: #f6f8f2;
+  --bubble: #dfefe3;
+  --sprig: var(--mint);
+  --focus: #408360;
+  --shadow: #102c2026;
+  --backdrop: #122b204d;
 }
 .opening .ask {
   visibility: hidden;
@@ -24,16 +44,16 @@ body:has(.ask) {
   gap: 10px;
   border: 1px solid var(--edge);
   border-radius: 9px;
-  background: #14221b;
+  background: var(--launcher);
 }
 .ask-launch:hover {
-  background: #182a21;
-  border-color: #5a806b;
+  background: var(--launcher-hover);
+  border-color: var(--focus);
 }
 .ask-launch .sprig {
   width: 23px;
   height: 23px;
-  color: #97dfb1;
+  color: var(--sprig);
 }
 .ask strong {
   font-size: 15px;
@@ -63,8 +83,8 @@ body:has(.ask) {
   width: fit-content;
   height: 44px;
   border-radius: 7px;
-  background: #14241c;
-  box-shadow: 0 2px 18px #05090680;
+  background: var(--launcher);
+  box-shadow: 0 2px 18px var(--shadow);
   padding: 0 16px;
   gap: 8px;
 }
@@ -85,8 +105,8 @@ body:has(.ask) {
   border: 1px solid var(--edge);
   border-radius: 14px;
   color: var(--ink);
-  background: #101d17 padding-box;
-  box-shadow: 0 16px 64px #030b0880;
+  background: var(--dialog) padding-box;
+  box-shadow: 0 16px 64px var(--shadow);
   overflow: hidden;
 }
 #ask-dialog[open] {
@@ -95,7 +115,7 @@ body:has(.ask) {
   animation: appear .22s ease-out both;
 }
 #ask-dialog::backdrop {
-  background: #030b08a3;
+  background: var(--backdrop);
 }
 .ask-top,
 .ask-form,
@@ -123,7 +143,7 @@ body:has(.ask) {
   margin-top: 2px;
 }
 .ask :is(.ask-top, .ask-form) button {
-  color: #b2ccbc;
+  color: var(--tab);
   width: 36px;
   height: 36px;
   flex: none;
@@ -132,7 +152,7 @@ body:has(.ask) {
 }
 .ask :is(.ask-top, .ask-form) button:hover {
   color: var(--ink);
-  background: #20352a;
+  background: var(--launcher-hover);
 }
 .ask :is(.ask-top, .ask-form) svg {
   width: 21px;
@@ -144,7 +164,7 @@ body:has(.ask) {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #436859 transparent;
+  scrollbar-color: var(--edge) transparent;
   margin: 0 5px;
   padding: 0 calc(var(--gutter) - 5px);
 }
@@ -174,7 +194,7 @@ body:has(.ask) {
 .ask-options button {
   width: 100%;
   text-align: left;
-  color: #dcece2;
+  color: var(--ink);
   padding: 13px 0;
   font-size: 15px;
   line-height: 1.45;
@@ -210,7 +230,7 @@ body:has(.ask) {
   padding: 9px 14px;
   margin: 0 0 18px auto;
   border-radius: 10px;
-  background: #20392e;
+  background: var(--bubble);
 }
 .ask-answer[aria-busy='true'] :is(.ask-options, .ask-links) {
   visibility: hidden;
@@ -240,7 +260,7 @@ body:has(.ask) {
   gap: 12px;
 }
 .ask-options small {
-  color: #9fdbb8;
+  color: var(--sprig);
   flex: 0 0 116px;
   font-size: 13px;
 }
@@ -266,12 +286,12 @@ body:has(.ask) {
   flex: none;
   margin: 20px var(--gutter) 24px;
   padding: 9px;
-  background: #16271f;
+  background: var(--field);
   border: 1px solid var(--edge);
   border-radius: 10px;
 }
 .ask-form:focus-within {
-  border-color: #74b493;
+  border-color: var(--focus);
 }
 .ask-form input {
   background: none;
@@ -288,9 +308,9 @@ body:has(.ask) {
   text-overflow: ellipsis;
 }
 .ask .ask-form .ask-send {
-  background: #96e8b6;
+  background: var(--action);
   border-radius: 50%;
-  color: var(--bg);
+  color: var(--on-action);
 }
 .ask-send:disabled {
   opacity: .42;
