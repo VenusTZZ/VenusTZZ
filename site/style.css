@@ -118,7 +118,9 @@ header {
   color: var(--ink);
 }
 .brand img {
-  width: 33px;
+  width: 40px;
+  height: auto;
+  aspect-ratio: 1;
 }
 nav {
   gap: 32px;
@@ -358,21 +360,105 @@ canvas {
 .sky.paused *, .sky.paused *::before, .sky.paused *::after {
   animation-play-state: paused;
 }
-#replay {
-  position: absolute;
-  bottom: 7%;
-  right: 5%;
-  border-radius: 20px;
-  border: 1px solid #365345;
-  min-width: 35px;
-  height: 35px;
-  justify-content: center;
-  color: var(--muted);
-  background: var(--bg);
+/* Keep the hero's grid slot intact as the same illustration moves home. */
+:root:has(.hero) {
+  scrollbar-gutter: stable;
 }
-#replay:hover {
+.opening {
+  overflow: hidden;
+}
+/* No scroll range for the browser to restore mid-intro on reload. */
+.opening body {
+  height: 100vh;
+  overflow: hidden;
+  overflow: clip;
+}
+.opening :is(header, .intro, #pulls, footer) {
+  visibility: hidden;
+}
+.pending .art {
+  display: none;
+}
+.opening .art {
+  pointer-events: none;
+  transform: var(--center);
+  z-index: 2;
+}
+.opening .sky {
+  animation: dawn 950ms ease-out both;
+}
+@keyframes dawn {
+  from { opacity: 0; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+.opening .art::before {
+  content: '';
+  position: absolute;
+  inset: 56% 39% 18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #eaffee 1%, #adffce99 5%, #55ff9c32 28%, transparent);
+  animation: seed-light 1.35s both;
+}
+@keyframes seed-light {
+  from { opacity: 0; transform: scale(.2); }
+  24% { opacity: 1; }
+  to { opacity: 0; transform: scale(1.6); }
+}
+.signature {
+  display: none;
+}
+.opening .signature {
+  position: absolute;
+  top: 97%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: clamp(25px, 3.4vw, 38px)/1 var(--serif);
+  letter-spacing: -.055em;
+  animation: appear .85s .3s both;
+}
+.signature span {
   color: var(--mint);
-  border-color: var(--mint);
+}
+.signature::before,
+.signature::after {
+  content: '';
+  width: 13%;
+  height: 1px;
+  margin: 0 3%;
+  background: linear-gradient(90deg, transparent, #7fecad80);
+}
+.signature::after {
+  transform: rotate(180deg);
+}
+.arriving .art {
+  animation: dock .9s cubic-bezier(.65, 0, .16, 1) forwards;
+}
+@keyframes dock {
+  to { transform: none; }
+}
+.arriving .signature {
+  animation: fade-signature .25s both;
+}
+@keyframes fade-signature {
+  to { opacity: 0; }
+}
+.arriving :is(header, .intro, #pulls, footer) {
+  visibility: visible;
+  animation: appear .54s .33s both;
+}
+.arriving .intro {
+  animation: appear .46s .43s both;
+}
+@media (max-width: 820px) {
+  .arriving :is(.intro, #pulls) {
+    animation: appear .32s .57s both;
+  }
+}
+@keyframes appear {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
 }
 #pulls {
   border-top: 1px solid var(--rule);
@@ -689,7 +775,7 @@ footer {
     gap: 5px;
   }
   .brand img {
-    width: 26px;
+    width: 31px;
   }
   #lang {
     padding-left: 0;
@@ -718,10 +804,6 @@ footer {
   .art {
     width: 110%;
     margin-left: -5%;
-  }
-  #replay {
-    right: 5%;
-    bottom: 1.5%;
   }
   #pulls {
     padding-top: 27px;
@@ -801,6 +883,15 @@ footer {
   display: none;
 }
 @media (max-width: 370px) {
+  header,
+  nav {
+    gap: 8px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .brand img {
+    width: 27px;
+  }
   .actions a {
     padding: 0 9px;
     font-size: 12px;

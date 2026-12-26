@@ -8,7 +8,19 @@
       content="Venus · Open source contributions and interactive notes on DeepSpeed, Ascend NPU and AI systems."
     />
     <title>Venus · Engineering Journal</title>
-    <link rel="icon" href="./favicon.svg" />
+    <script>
+      // Set before first paint. Deep links and history navigation keep their scroll position.
+      if (!location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+        document.documentElement.classList.add('opening', 'pending')
+        // A failed animation module must never leave the page hidden.
+        addEventListener('DOMContentLoaded', () => {
+          if (document.documentElement.classList.contains('pending')) {
+            document.documentElement.classList.remove('opening', 'pending')
+          }
+        })
+      }
+    </script>
+    <link rel="icon" href="./venus.svg" />
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./app.js"></script>
     <script type="module" src="./tree.js"></script>
@@ -83,7 +95,7 @@
             </g>
           </svg>
           <div class="glints" aria-hidden="true"></div>
-          <button id="replay"><i data-icon="replay"></i></button>
+          <div class="signature" aria-hidden="true">Venus<span>.</span></div>
         </div>
       </section>
       <section id="pulls">

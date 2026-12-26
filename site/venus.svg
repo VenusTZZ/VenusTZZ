@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" fill="#97edbe">
+  <defs>
+    <linearGradient id="light" x1=".25" y1="0" x2=".74" y2="1">
+      <stop stop-color="#dcffe1"/>
+      <stop offset="1" stop-color="#58dda1"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="71" cy="53" r="33"/></clipPath>
+    <g id="tree">
+      <path d="M4 97C27 93 46 90 37 73C22 48 62 48 38 21C70 44 30 49 47 72C54 82 46 91 86 96Q67 98 49 92Q55 98 68 103Q50 102 43 95Q36 101 23 104L35 94Q19 98 4 97Z"/>
+      <path d="M38 72C31 53 18 65 8 46C18 57 30 51 41 63ZM41 55C40 39 21 45 16 26C25 41 39 33 47 48ZM44 31Q42 23 26 16Q42 18 47 26Q53 16 64 12Q53 19 50 34Z"/>
+      <path d="M40 67C48 51 72 68 98 45C84 68 52 57 46 75ZM43 56C53 40 66 48 73 33Q73 39 65 44Q77 41 86 42C66 43 51 50 40 63ZM57 62Q70 56 76 48Q74 54 67 60Z"/>
+      <path d="M39 22Q23 24 13 15L22 16L15 10Q28 10 34 17Q28 11 30 4Q41 11 39 22ZM51 21Q53 10 69 4L63 11Q70 8 80 11Q70 18 60 16L51 21Z"/>
+      <path d="M26 36Q11 38 3 29L12 30L6 24Q17 23 22 30L20 24Q28 27 26 36ZM27 55Q14 52 2 47L10 46L5 41Q17 41 21 49Q22 45 21 43Q28 47 27 55Z"/>
+      <path d="M69 36Q71 28 82 27L79 31Q86 29 91 35Q81 39 69 36ZM75 44Q81 37 93 41Q82 48 75 44ZM87 56Q90 45 108 43L101 50L111 49Q103 58 87 56ZM71 60Q84 58 91 69Q80 68 71 60Z"/>
+    </g>
+  </defs>
+  <circle cx="71" cy="53" r="33" fill="url(#light)"/>
+  <use href="#tree"/>
+  <g clip-path="url(#disc)" fill="#0d1915"><use href="#tree"/></g>
+  <path d="M16 64Q17 72 24 73Q17 74 16 82Q15 74 8 73Q15 72 16 64Z"/>
+</svg>

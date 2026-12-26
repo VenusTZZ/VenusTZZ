@@ -43,7 +43,7 @@ function shell() {
     el.textContent = t(el.dataset.en, el.dataset.zh)
   })
   $('header').innerHTML = `
-    <a class="brand" href="${home}"><img src="${home}favicon.svg" alt="">Venus</a>
+    <a class="brand" href="${home}"><img src="${home}venus.svg" alt="">Venus</a>
     <nav>
       <a class="home-link ${library ? '' : 'active'}" href="${home}">${t('Home', '首页')}</a>
       <a href="${library ? home : ''}#pulls">${t('Pull requests', '开源贡献')}</a>
@@ -62,8 +62,6 @@ function shell() {
   $('footer').innerHTML =
     `<span>© 2026 Venus</span><span>${t('Selected repositories', '收录仓库')} · ${data.asOf}</span>`
   if (!library) {
-    $('#replay').title = t('Replay growth', '重新生长')
-    $('#replay').setAttribute('aria-label', $('#replay').title)
     $('.stats').innerHTML = Object.entries(states())
       .map(
         ([key, name]) =>

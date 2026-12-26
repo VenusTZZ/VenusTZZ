@@ -1,4 +1,4 @@
-// Botanical plate. All curves and leaf positions are seeded so replay follows the same tree.
+// Botanical plate. Seeded curves and leaf positions keep the silhouette consistent.
 const canvas = document.querySelector('.art > canvas')
 const ctx = canvas.getContext('2d')
 ctx.scale(2, 2)
@@ -41,7 +41,7 @@ function star(x, y, r) {
   sky.append(node)
 }
 function firmament() {
-  const glow = s.createRadialGradient(374, 245, 20, 374, 245, 268)
+  const glow = s.createRadialGradient(374, 245, 20, 374, 245, 245)
   glow.addColorStop(0, '#22875880')
   glow.addColorStop(1, '#21a67500')
   disc(374, 245, 268, glow)
@@ -524,8 +524,8 @@ function paintMark(m, t, strength) {
 
 plant()
 const drawMoon = prepareMoon()
-const pitcher = preparePitcher()
 const art = document.querySelector('.art')
+const page = document.documentElement
 const growthDuration = marks[marks.length - 1].time / 0.82
 const crown = marks.filter((m) => !m.root)
 const roots = document.createElement('canvas')
@@ -533,8 +533,10 @@ roots.width = canvas.width
 roots.height = canvas.height
 for (const m of marks) if (m.root) paintMark(m, 0, 0)
 roots.getContext('2d').drawImage(canvas, 0, 0)
+ctx.clearRect(0, 0, 720, 600)
 let elapsed = 0
-let plantedAt = 0
+let arrivedAt
+let drawPitcher
 let nextMark = 0
 let last = 0
 let frameId
@@ -580,7 +582,7 @@ window.addEventListener('blur', releasePointer)
 
 function paintTree(age) {
   if (nextMark < marks.length) {
-    while (nextMark < marks.length && marks[nextMark].time <= age * 0.82) {
+    while (nextMark < marks.length && marks[nextMark].time / 0.82 <= age) {
       paintMark(marks[nextMark++], 0, 0)
     }
     return
@@ -592,14 +594,29 @@ function paintTree(age) {
   for (const mark of crown) paintMark(mark, t, strength)
 }
 
-function replay() {
-  releasePointer()
-  for (const b of branches) b.angle = b.velocity = b.rotation = b.dx = b.dy = 0
-  plantedAt = elapsed
-  nextMark = 0
-  ctx.clearRect(0, 0, 720, 600)
-  paintTree(0)
-  pitcher.drop()
+// Layout offsets ignore transforms, including a docking animation in progress.
+function centerTree() {
+  const width = page.clientWidth
+  const height = window.innerHeight
+  const scale = Math.min(width, height * .96, 880) / art.offsetWidth
+  const x = width / 2 - art.offsetLeft - art.offsetWidth / 2
+  const y = height * .46 - art.offsetTop - art.offsetHeight / 2
+  art.style.setProperty('--center', `translate(${x}px, ${y}px) scale(${scale})`)
+}
+
+function enterHome() {
+  window.removeEventListener('resize', centerTree)
+  page.classList.remove('opening', 'arriving')
+  art.style.removeProperty('--center')
+  arrivedAt = elapsed
+  drawPitcher = preparePitcher()
+  drawPitcher(0)
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      sky.classList.toggle('paused', !entry.isIntersecting)
+      updateMotion()
+    }).observe(sky)
+  }
 }
 
 function tick(now) {
@@ -608,8 +625,15 @@ function tick(now) {
     elapsed += now - last
     last = now
     drawMoon(elapsed)
-    paintTree(elapsed - plantedAt)
-    pitcher.draw((elapsed - plantedAt) / growthDuration)
+    paintTree(elapsed)
+    if (drawPitcher) {
+      drawPitcher((elapsed - arrivedAt) / 1000)
+    } else if (elapsed >= growthDuration + 180 && !page.classList.contains('arriving')) {
+      page.classList.add('arriving')
+      const dock = art.getAnimations?.().find((animation) => animation.animationName === 'dock')
+      if (dock) dock.finished.then(enterHome, enterHome)
+      else enterHome()
+    }
   }
   frameId = requestAnimationFrame(tick)
 }
@@ -622,15 +646,16 @@ function updateMotion() {
   frameId = requestAnimationFrame(tick)
 }
 
-document.querySelector('#replay').onclick = replay
 document.addEventListener('visibilitychange', updateMotion)
-if ('IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    sky.classList.toggle('paused', !entry.isIntersecting)
-    updateMotion()
-  }).observe(sky)
+if (page.classList.contains('opening')) {
+  page.classList.remove('pending')
+  centerTree()
+  window.addEventListener('resize', centerTree)
+} else {
+  elapsed = growthDuration
+  paintTree(elapsed)
+  enterHome()
 }
-replay()
 updateMotion()
 
 // A landing is defined by the point where water reaches an actual root.
@@ -656,35 +681,19 @@ function preparePitcher() {
   const landings = waterRoutes.flatMap((route) =>
     route.map(([x, y], index) => ({ x, y, route, index })).filter(({ x }) => Math.abs(x - 360) > 112),
   )
-  let previousX = 0
-  let height = 0
+  const { x, y, route, index } = landings[Math.floor(Math.random() * landings.length)]
+  const height = y + 85
+  scene.setAttribute('transform', `translate(${x} ${y}) scale(${Math.sign(x - 360)} 1)`)
+  pulse.setAttribute('d', 'M' + route.slice(0, index + 1).reverse().join(' L'))
+  scene.setAttribute('visibility', 'visible')
 
-  function drop() {
-    // Use a separate random source so replay keeps the same tree.
-    const sites = landings.filter(({ x }) => Math.abs(x - previousX) > 22)
-    const { x, y, route, index } = sites[Math.floor(Math.random() * sites.length)]
-    previousX = x
-    height = y + 85
-    scene.setAttribute('transform', `translate(${x} ${y}) scale(${Math.sign(x - 360)} 1)`)
-    pulse.setAttribute(
-      'd',
-      'M' +
-        route
-          .slice(0, index + 1)
-          .reverse()
-          .join(' L'),
-    )
-    draw(0)
-    scene.setAttribute('visibility', 'visible')
-  }
+  const touchdown = 0.77
+  const settled = 1.54
 
-  const touchdown = 0.37
-  const settled = 0.74
-
-  function draw(progress) {
+  return (seconds) => {
     // Land on the foot, tip over the belly, then rock back on the handle.
-    const fall = clamp(progress / touchdown)
-    const roll = clamp((progress - touchdown) / (settled - touchdown))
+    const fall = clamp(seconds / touchdown)
+    const roll = clamp((seconds - touchdown) / (settled - touchdown))
     const turn =
       12 +
       13 * fall +
@@ -715,7 +724,7 @@ function preparePitcher() {
     shadow.setAttribute('rx', 20 + 20 * sin(angle))
     shadow.setAttribute('opacity', 0.8 * Math.exp(-lift / 36))
 
-    const t = ((progress - settled) * growthDuration) / 1000
+    const t = seconds - settled
     const front = clamp(t / 0.48)
     const flow = ease(t / 1.2)
     pour.setAttribute('opacity', ease(t / 0.36))
@@ -740,7 +749,6 @@ function preparePitcher() {
       dot.setAttribute('opacity', sin(PI * p) * (splash ? ease(wet / 0.32) : flow))
     })
   }
-  return { drop, draw }
 }
 
 // Map a wraparound surface to the visible hemisphere. Only longitude changes
