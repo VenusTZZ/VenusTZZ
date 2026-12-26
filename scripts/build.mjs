@@ -10,11 +10,12 @@ const json = (file) => JSON.parse(readFileSync('content/' + file + '.json', 'utf
 function versionAssets() {
   const pages = ['index.html', 'notes/index.html']
   const hash = createHash('sha256')
-  for (const file of [...pages, 'style.css', 'tree.js', 'app.js', 'icons.js', 'data.js']) {
+  const modules = ['app.js', 'ask.js']
+  for (const file of [...pages, ...modules, 'style.css', 'ask.css', 'guide.js', 'tree.js', 'icons.js', 'data.js']) {
     hash.update(readFileSync('dist/' + file))
   }
   const version = hash.digest('hex').slice(0, 12)
-  for (const file of [...pages, 'app.js']) {
+  for (const file of [...pages, ...modules]) {
     const path = 'dist/' + file
     const source = readFileSync(path, 'utf8')
     writeFileSync(path, source.replace(/(\.\.?\/[\w-]+\.(?:css|js))(?=['"])/g, '$1?v=' + version))

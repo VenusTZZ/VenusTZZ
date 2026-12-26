@@ -1,5 +1,6 @@
 import data from './data.js'
 import { icon } from './icons.js'
+import { mountAsk } from './ask.js'
 
 const $ = (selector) => document.querySelector(selector)
 const library = Boolean($('.library'))
@@ -57,6 +58,7 @@ function shell() {
       localStorage.setItem('lang', t('en', 'zh'))
     } catch {}
     render()
+    updateAsk()
     $('#lang').focus({ preventScroll: true })
   }
   $('footer').innerHTML =
@@ -81,8 +83,8 @@ function filters() {
   $('.projects').innerHTML =
     primary
       .map(
-        (r, i) =>
-          `<button aria-pressed="${repo === r}" data-repo="${esc(r)}" title="${esc(r)}">${icon(['stack', 'book', 'repo', 'cube'][i])}${esc(label(r))}<small>${count(r)}</small></button>`,
+        (r) =>
+          `<button aria-pressed="${repo === r}" data-repo="${esc(r)}" title="${esc(r)}">${esc(label(r))}<small>${count(r)}</small></button>`,
       )
       .join('') +
     (other.length
@@ -182,3 +184,4 @@ document.querySelectorAll('i[data-icon]').forEach((el) => {
   el.outerHTML = icon(el.dataset.icon)
 })
 render()
+const updateAsk = mountAsk({ data, home, label, t })

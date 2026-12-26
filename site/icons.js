@@ -1,14 +1,16 @@
 const paths = {
-  down: 'M12 4v16m-6-6 6 6 6-6',
+  compose: 'M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M9 15l1-4 9-9 3 3-9 9-4 1Z',
+  close: 'M5 5l14 14M19 5 5 19',
+  plus: 'M4 12h16M12 4v16',
+  send: 'M12 20V4m-7 7 7-7 7 7',
+  down: 'M12 4v16m-7-7 7 7 7-7',
   out: 'M5 19 19 5M6 5h13v13',
+  right: 'M4 12h16m-7-7 7 7-7 7',
   chevron: 'm6 9 6 6 6-6',
-  book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  book: 'M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14',
   globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
   pr: 'M7 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M4.5 7.5v9M7 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M21 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M18.5 16.5V9q0-4-4-4H11m3-3-3 3 3 3',
-  repo: 'M4 18V5q0-2 2-2h13v18h-3M4 18q0-2 2-2h13M4 18q0 3 2 3h1M8 7h5M10 19v3l1.5-1 1.5 1v-3',
   filter: 'M3 7h6m4 0h8M3 17h11m4 0h3M9 4v6m9 4v6',
-  stack: 'm2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5',
-  cube: 'm3 7 9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10',
   grid: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
   github:
     'M9 22v-3.5C5 20 5 16 3 16m12 6v-3.5q0-1.6-1-2.4c4-.5 7-2 7-7q0-2-2-4 .7-1.7-.2-3.5-1.8 0-4.2 1.6-2.6-.7-5.2 0Q7 1.6 5.2 1.6 4.3 3.4 5 5.1 3 7 3 9.1c0 5 3 6.5 7 7q-1 .8-1 2.4',
@@ -16,3 +18,11 @@ const paths = {
 export function icon(name) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`
 }
+
+// A small cutting from the tree, with the midribs cut into the leaves.
+export const sprig = `<svg class="sprig" aria-hidden="true" viewBox="0 0 44 44" fill="currentColor">
+  <path d="M3 40Q14 28 21 22T39 6C30 19 18 23 4 42Z"/>
+  <path d="M12 31C12 20 3 21 7 9C10 16 18 16 12 31ZM19 24C23 17 13 12 22 3C21 10 29 12 19 24ZM28 17Q30 5 42 4Q40 13 28 17Z"/>
+  <path d="M11 32C19 26 24 36 33 30Q26 41 11 32ZM21 23C29 17 34 23 42 18Q34 29 21 23Z"/>
+  <path d="M12 28L9 17M20 21L22 11M30 15L39 7M15 32L27 33M24 23L35 22" fill="none" stroke="#12231b" stroke-width=".9"/>
+</svg>`

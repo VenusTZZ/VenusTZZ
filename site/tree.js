@@ -712,7 +712,10 @@ function preparePitcher() {
       Math.max(
         12 * sin(angle) + 38 * cos(angle),
         25 * sin(angle) + 4 * cos(angle),
-        31.4 * sin(angle) - 24 * cos(angle),
+        // Follow the arc of the handle as it rolls from its side to its tip.
+        30.8 * sin(angle) - 18 * cos(angle),
+        31.8 * sin(angle) - 24 * cos(angle),
+        30.8 * sin(angle) - 29 * cos(angle),
         15 * sin(angle) - 38 * cos(angle),
       )
     const centre = 35 + 34.2 * sin((102 * PI) / 180) + 0.48 * (102 - turn)
@@ -743,7 +746,7 @@ function preparePitcher() {
       const p = ((splash ? wet : Math.max(0, t)) / 0.65 + i * 0.37) % 1
       const side = i % 2 ? 1 : -1
       const dx = splash ? side * (7 + i) * p : 35 - 40 * p + 5 * p * p
-      const dy = splash ? -(22 + 2 * i) * p * (1 - p) : -22 + 2 * p + 20 * p * p
+      const dy = splash ? -(22 + 2 * i) * p * (1 - p) : -23 + 4 * p + 19 * p * p
       dot.setAttribute('cx', dx)
       dot.setAttribute('cy', dy)
       dot.setAttribute('opacity', sin(PI * p) * (splash ? ease(wet / 0.32) : flow))

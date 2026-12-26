@@ -22,6 +22,7 @@
     </script>
     <link rel="icon" href="./venus.svg" />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./ask.css" />
     <script type="module" src="./app.js"></script>
     <script type="module" src="./tree.js"></script>
   </head>
@@ -54,42 +55,71 @@
           <canvas width="1440" height="1200" aria-hidden="true"></canvas>
           <svg class="aquarius" viewBox="0 0 720 600" aria-hidden="true" fill="none">
             <defs>
-              <linearGradient id="jade" x1="0" y1="0" x2="1" y2=".25">
-                <stop stop-color="#14483f"/>
-                <stop offset=".34" stop-color="#438875"/>
-                <stop offset=".7" stop-color="#1a534b"/>
-                <stop offset="1" stop-color="#0b2727"/>
+              <linearGradient id="jade" x1="0" y1=".3" x2="1" y2=".6">
+                <stop stop-color="#10251c"/>
+                <stop offset=".33" stop-color="#204b38"/>
+                <stop offset=".7" stop-color="#17392b"/>
+                <stop offset="1" stop-color="#0d1f1a"/>
               </linearGradient>
               <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-                <stop stop-color="#c8fff3"/>
-                <stop offset=".55" stop-color="#74dbcf"/>
-                <stop offset="1" stop-color="#86dad9" stop-opacity=".5"/>
+                <stop stop-color="#cbffdf"/>
+                <stop offset=".55" stop-color="#8fe6c3"/>
+                <stop offset="1" stop-color="#76d7ba" stop-opacity=".5"/>
               </linearGradient>
+              <!-- The clay and the engraved shading share the same silhouette. -->
+              <path id="amphora" d="M-13 1C-9 7 -7 15 -13 20C-18 24 -26 28 -25 39
+                C-24 55 -10 61 -7 68Q-6 72 -12 75Q-1 78 12 75C5 71 7 68 10 64
+                C17 57 25 49 25 37C25 24 11 23 10 15Q8 9 13 1Z"/>
+              <pattern id="etching" width="5" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+                <path d="M.9 0Q.4 7 .9 12M3 0Q3.6 3 3 7M3.1 8L3 12" stroke="#9ee5b3" stroke-width=".45"/>
+              </pattern>
               <g id="handle">
-                <path d="M9 13C39 -6 39 22 22 33" stroke="#a1ddbe" stroke-width="5"/>
-                <path d="M9 13C39 -6 39 22 22 33" stroke="#245849" stroke-width="3"/>
+                <path fill="#173d2c" d="M9 10C17 4 22 2 27 5C36 11 31 25 22 34L19 29
+                  C27 23 32 10 24 8C18 6 15 14 10 15Z"/>
+                <path d="M13 10C32 -7 38 20 22 30M28 11Q30 17 24 23" stroke-width=".55"/>
+                <path fill="#a1dfb1" stroke="none" d="M18 26Q21 19 28 19Q26 25 18 26M23 21Q18 18 22 13Q25 16 23 21"/>
               </g>
+              <g id="laurel" fill="#a4e5b6">
+                <path d="M0 58Q16 58 22 44" fill="none" stroke-width=".65"/>
+                <path stroke="none" d="M3 58Q4 54 10 53Q8 58 3 58M8 57Q12 56 16 58Q11 60 8 57
+                  M12 55Q12 50 17 48Q17 53 12 55M16 52Q21 51 22 48Q18 48 16 52"/>
+              </g>
+              <!-- Two tapered strokes of the Aquarius mark. -->
+              <path id="wave" fill="#ccf6d5" stroke="none" d="M-15 3Q-11 -1 -6 -3L-3 1Q1 -2 4 -3L7 1Q11 -2 15 -2
+                Q10 1 7 4L3 0Q0 1 -4 4L-7 0Q-11 3 -15 3Z"/>
             </defs>
             <path class="root-water" fill="none" stroke="#a4ffe6" stroke-width="2.3"
                   stroke-linecap="round" pathLength="1" stroke-dasharray=".17 1" opacity="0"/>
             <g class="watering" visibility="hidden">
               <ellipse class="jug-shadow" cx="64" cy="0" rx="50" ry="4" fill="#07150f"/>
-              <path d="M21 0H107M33 3H85M98 3h14" stroke="#92d8b1" stroke-width=".75" opacity=".52"/>
-              <g class="pitcher" stroke="#b9e8c9" stroke-width="1.3" stroke-linejoin="round">
+              <path d="M21 0Q55 -1 107 0M35 3Q50 2 78 3M92 2L112 3" stroke="#92d8b1" stroke-width=".7" opacity=".52"/>
+              <g class="pitcher" stroke="#a4dfb7" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
                 <use href="#handle"/>
                 <use href="#handle" transform="scale(-1 1)"/>
-                <path fill="url(#jade)" d="M-13 1Q-6 17 -17 23C-38 36 -19 60 -10 67Q-6 71 -12 76Q0 79 12 76Q6 71 10 67C19 60 38 36 17 23Q6 17 13 1Z"/>
-                <path d="M-11 7Q0 10 11 7M-10 15Q0 18 10 15M-19 25Q0 32 19 25M-23 30Q0 38 23 30M-20 54Q0 61 20 54M-10 67Q0 70 10 67M-9 72H9" opacity=".85"/>
-                <path d="M-15 24Q-5 26 0 17Q5 26 15 24M-13 57L-5 67 -3 58 0 67 3 58 5 67 13 57" stroke-width=".85"/>
-                <path d="M-19 30Q-26 40 -16 54M-15 32Q-20 43 -12 55M17 31Q24 41 15 54M21 30Q28 39 18 51" opacity=".6" stroke-width=".9"/>
-                <path d="M-14 43L-7 38 -4 43 3 38 6 43 14 38M-14 51L-7 46 -4 51 3 46 6 51 14 46"
-                      stroke="#ddffde" stroke-width="2.2" stroke-linecap="round"/>
-                <ellipse cy="1" rx="15" ry="3.6" fill="#123732" stroke-width="2"/>
+                <use href="#amphora" fill="url(#jade)"/>
+                <use href="#amphora" fill="url(#etching)" stroke="none" opacity=".32"/>
+                <path d="M-12 2Q-7 11 -11 18L-2 21Q-6 10 -3 5Z
+                  M-22 29Q-9 33 1 31C-19 35 -18 52 -7 59Q-28 44 -22 29
+                  M20 28Q30 40 11 61Q20 44 15 33Z" fill="url(#etching)" stroke="none"/>
+                <g stroke-width=".65">
+                  <path d="M-12 3Q-4 11 -12 21C-23 28 -27 36 -20 49M14 23C28 30 27 46 13 58M10 62Q2 70 11 75"/>
+                  <path d="M-10 7Q0 10 11 7M-9 10Q0 13 10 10M-10 17Q0 21 10 17M-13 20Q-1 24 13 20"/>
+                  <path d="M-17 25Q-10 29 -4 28M6 28Q13 28 18 25M-21 28Q-15 32 -9 32M10 32Q16 32 21 28"/>
+                  <path d="M-14 59Q0 64 14 59M-8 66Q0 69 8 66M-7 70Q0 72 7 70M-10 73Q0 76 10 73"/>
+                  <path d="M-19 30Q-26 39 -18 49M-17 31Q-22 38 -18 45M19 31Q24 37 19 46M18 34Q21 38 18 43"/>
+                </g>
+                <use href="#laurel"/>
+                <use href="#laurel" transform="scale(-1 1)"/>
+                <path fill="#bcefc8" stroke="none" d="M0 23Q0 29 6 30Q0 30 0 36Q-1 30 -6 30Q-1 29 0 23M0 52L2 56L0 60L-2 56Z"/>
+                <use href="#wave" y="39"/>
+                <use href="#wave" y="47"/>
+                <path fill="#10271e" d="M-15 1C-15 -4 14 -4 15 1C15 6 -14 6 -15 1Z"/>
+                <path d="M-14 2Q-11 7 8 5Q14 4 15 1M-11 0Q-4 -2 8 0" stroke-width=".75"/>
               </g>
               <g class="pour" stroke-linecap="round">
-                <path d="M35 -22Q15 -21 0 0" pathLength="1" stroke="url(#water)" stroke-width="3.4"/>
-                <path d="M35 -20Q17 -18 2 0" pathLength="1" stroke="#87e7db" stroke-width=".9"/>
-                <ellipse class="ripple" rx="12" ry="2.5" stroke="#a2f1e5" stroke-width="1"/>
+                <path d="M35 -23Q15 -21 0 0" pathLength="1" stroke="url(#water)" stroke-width="3.4"/>
+                <path d="M35 -22Q18 -22 3 0M34 -25Q18 -24 7 -10" pathLength="1" stroke="#adf1cf" stroke-width=".65"/>
+                <ellipse class="ripple" rx="12" ry="2.5" stroke="#a2f1d0" stroke-width=".8"/>
                 <g class="droplets" fill="#c1fff2"/>
               </g>
             </g>
