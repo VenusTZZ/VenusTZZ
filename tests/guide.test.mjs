@@ -36,7 +36,10 @@ test('bilingual questions use the right explanation and status', () => {
   assert.equal(ask('DeepSpeed 8962').item.number, 8962)
   assert.equal(ask('What is TGI inference?').item.number, 1)
   assert.equal(ask('SwiGLU').item.note.pr, '')
-  assert.equal(ask('树的动画是怎么做的').text.includes('Canvas'), true)
+  assert.match(ask('树的动画是怎么做的').text, /Canvas/)
+  assert.match(ask('金星怎么动的？', {}, true).text, /点金星看水瓶座/)
+  assert.match(ask('How does the tree work?').text, /Venus behind the tree/)
+  assert.ok(ask('Tell me about Venus').repos)
 })
 
 test('follow-ups page through the same results and can refer to an item by position', () => {

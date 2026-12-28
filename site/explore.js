@@ -5,8 +5,8 @@ function tour(art) {
   const steps = [
     [
       art,
-      'Brush the leaves. Click the moon for Aquarius or the pitcher for a flower.',
-      '划过树叶，点月亮看水瓶座，点水瓶浇水开花。',
+      'Brush the leaves. Click Venus behind the tree for Aquarius or the pitcher for a flower.',
+      '划过树叶，点金星看水瓶座，点水瓶浇水开花。',
     ],
     [
       art,

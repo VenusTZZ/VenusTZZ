@@ -25,6 +25,8 @@ test('each menu command also works by name and in both languages', () => {
     请切换到白天: 'day',
     我想看流星雨: 'meteor',
     帮我给小树浇水: 'water',
+    '/venus': 'aquarius',
+    金星: 'aquarius',
     '/moon': 'aquarius',
     'switch to winter': 'winter',
     '请让树开花！': 'bloom',
@@ -38,6 +40,7 @@ test('each menu command also works by name and in both languages', () => {
     '/mega cooking',
     '/melt token',
     'water the tree #8962',
+    'venus',
     'moon',
   ]) {
     assert.equal(gardenAction(q), undefined, q)

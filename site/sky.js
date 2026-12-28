@@ -1,16 +1,5 @@
 import { lunarPhase } from './garden.js'
 
-const phases = [
-  ['New moon', '新月'],
-  ['Waxing crescent', '蛾眉月'],
-  ['First quarter', '上弦月'],
-  ['Waxing gibbous', '盈凸月'],
-  ['Full moon', '满月'],
-  ['Waning gibbous', '亏凸月'],
-  ['Last quarter', '下弦月'],
-  ['Waning crescent', '残月'],
-]
-
 // Project sunlight onto the visible hemisphere. Feather the terminator in
 // surface space so the transition narrows naturally towards the lunar rim.
 export function phaseMask(fraction, waxing, size) {
@@ -51,11 +40,11 @@ function shadeMoon(moon, fraction, waxing) {
 }
 
 export function updatePhase(art, button, zh) {
-  const { index, waxing, fraction } = lunarPhase()
+  const { waxing, fraction } = lunarPhase()
   const moon = art.querySelector('.moon')
   shadeMoon(moon, fraction, waxing)
   moon.style.setProperty('--light', (0.22 + fraction * 0.78).toFixed(3))
-  const label = phases[index][Number(zh)] + ' · ' + Math.round(fraction * 100) + '%'
+  const label = zh ? '金星' : 'Venus'
   button.title = label + (zh ? ' · 点亮水瓶座' : ' · Reveal Aquarius')
   button.setAttribute('aria-label', button.title)
   return label

@@ -175,12 +175,12 @@ export function createGuide({ pulls, notes }) {
       )
     }
     if (
-      /这棵树|树.*动|水瓶|月亮|星星|果实|树上|网站.*做|怎么做的.*网站|\b(tree|moon|pitcher|animation|website)\b/.test(q)
+      /这棵树|树.*动|水瓶|金星|月亮|星星|果实|树上|网站.*做|怎么做的.*网站|\b(tree|planet|moon|pitcher|animation|website)\b/.test(q)
     ) {
       return result(
         t(
-          'The tree grows stroke by stroke on a canvas. Brush the branches to shake leaves loose. Click the pitcher to grow a flower or the moon to reveal Aquarius. Try /fruit to see merged PRs on the branches or /fireflies to light up the night. Type /help for more.',
-          '这棵树是用 Canvas 一笔笔画出来的。划过树冠能拨动树枝、抖落树叶。点水瓶浇水开花，点月亮看水瓶座。输入 /fruit 让已合并的 PR 结成果实，或用 /fireflies 唤出萤火虫。输入 /help 可以查看更多玩法。',
+          'The tree grows stroke by stroke on a canvas. Brush the branches to shake leaves loose. Click the pitcher to grow a flower or Venus behind the tree to reveal Aquarius. Try /fruit to see merged PRs on the branches or /fireflies to light up the night. Type /help for more.',
+          '这棵树是用 Canvas 一笔笔画出来的。划过树冠能拨动树枝、抖落树叶。点水瓶浇水开花，点金星看水瓶座。输入 /fruit 让已合并的 PR 结成果实，或用 /fireflies 唤出萤火虫。输入 /help 可以查看更多玩法。',
         ),
         { context: {} },
       )

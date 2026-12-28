@@ -36,7 +36,7 @@ export const actions = [
     'aquarius',
     'Connect the stars',
     '点亮水瓶座',
-    /^(水瓶座|看看水瓶座|星座|月相|moon phase|constellation)$/,
+    /^(水瓶座|看看水瓶座|星座|金星|金星相位|venus phase|月相|moon phase|constellation)$/,
   ],
   [
     'meteor',
@@ -77,7 +77,7 @@ export function gardenAction(input, shortcut = false) {
   // Plain “notes” and “pulls” are questions for the guide, not navigation.
   const slash = shortcut || /^[/／]/.test(input.trim())
   if (q === '彩蛋' || (slash && q === 'eggs')) return 'eggs'
-  if (slash && q === 'moon') return 'aquarius'
+  if (slash && (q === 'venus' || q === 'moon')) return 'aquarius'
   return actions.find(
     ([key, en, zh, alias]) =>
       (q === key && (slash || !['notes', 'pulls'].includes(key))) ||
