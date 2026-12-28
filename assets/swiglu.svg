@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 138" width="440" height="138">
+  <title>SwiGLU fusion in Triton</title>
+  <style>
+    svg { --paper: #18251f; --ink: #e6f3ed; --accent: #ffd68e; --point: #8eeab9 }
+    #trace { transform: translate(371px, 62px) }
+    @supports (offset-path: url(#silu)) {
+      #trace { transform: none; offset-path: url(#silu); offset-distance: 68% }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #trace { animation: trace 5s ease-in-out infinite alternate }
+    }
+    @keyframes trace { from { offset-distance: 5% } to { offset-distance: 94% } }
+  </style>
+  <rect width="440" height="138" fill="var(--paper)"/>
+  <g fill="var(--accent)">
+    <text x="26" y="50" font-family="ui-monospace,monospace" font-size="13" letter-spacing="1.5">02 &#160; TRITON</text>
+    <path d="M141 49l9-9m-8 0h8v8" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+  </g>
+  <text x="25" y="94" font-family="Georgia,serif" font-size="31" letter-spacing="-1" fill="var(--ink)">SwiGLU fusion</text>
+  <defs>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse" x="341" y="87">
+      <path d="M0 18V0H18" fill="none" stroke="var(--accent)" stroke-opacity=".26"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V5" stroke="var(--accent)" stroke-opacity=".55" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect x="269" y="15" width="144" height="108" fill="url(#grid)"/>
+  <g fill="none" stroke="var(--accent)">
+    <path d="M263 87H419M341 9V129" opacity=".68"/>
+    <path d="M269 87H341L413 15" stroke-dasharray="3 4" opacity=".65"/>
+    <path d="M341 87C357 79 371 57 413 16.3V87Z" fill="url(#hatch)" stroke="none"/>
+    <path id="silu" d="M269 88.3C288 89.2 303 92 318 92Q330 92 341 87C357 79 371 57 413 16.3" stroke-width="2.1"/>
+  </g>
+  <g id="trace" fill="var(--point)">
+    <circle r="9" opacity=".19"/>
+    <circle r="4"/>
+  </g>
+</svg>

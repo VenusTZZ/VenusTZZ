@@ -1,13 +1,18 @@
-<a href="https://venustzz.github.io/VenusTZZ/"><img src="assets/hero.jpg" width="100%" alt="Venus — Planting seeds in code. Developer and open source contributor."></a>
-
 <p align="center">
-  I turn experiments in training and inference into interactive notes in English and Chinese.
+  <a href="https://venustzz.github.io/VenusTZZ/">
+    <img src="assets/hero.jpg" width="100%" alt="Venus · Engineering Journal — Planting seeds in code.">
+  </a>
 </p>
 
 <p align="center">
-  <a href="https://venustzz.github.io/VenusTZZ/">Homepage</a>
+  <a href="https://venustzz.github.io/VenusTZZ/"><strong>Home</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://venustzz.github.io/VenusTZZ/notes/">Interactive notes · 交互笔记</a>
+  <a href="https://venustzz.github.io/VenusTZZ/#pulls"><strong>Pull requests</strong></a>
   &nbsp; · &nbsp;
-  <a href="guides/development.md">Development guide</a>
+  <a href="https://venustzz.github.io/VenusTZZ/notes/"><strong>Notes</strong></a>
+</p>
+
+<p align="center">
+  <a href="https://venustzz.github.io/VenusTZZ/notes/deepspeedai/DeepSpeed/npu-inference-fix.en.html"><img src="assets/rope.svg" width="49%" alt="Explore RoPE and KV cache on Ascend NPUs"></a>
+  <a href="https://venustzz.github.io/VenusTZZ/notes/deepspeedai/DeepSpeed/swiglu%E4%BA%A4%E4%BA%92%E8%AE%B2%E8%A7%A3.en.html"><img src="assets/swiglu.svg" width="49%" alt="Explore how Triton fuses SwiGLU into a single kernel"></a>
 </p>
