@@ -2,13 +2,14 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: #041912ce;
-  clip-path: var(--shadow);
+  background: radial-gradient(closest-side, #05261ecc 15%, #092b23b8 80%, #113c30a3);
+  -webkit-mask: var(--shadow) center / 100% 100% no-repeat;
+  mask: var(--shadow) center / 100% 100% no-repeat;
   transform: rotate(-12deg);
   z-index: 1;
 }
 [data-theme='light'] .terminator {
-  background: #f4f0d9cb;
+  background: radial-gradient(closest-side, #f4f0d9c7 15%, #f6edd7ae 80%, #f6eac994);
 }
 .moon::after {
   opacity: var(--light);

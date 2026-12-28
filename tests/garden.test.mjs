@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { actions, currentSeason, featuredActions, gardenAction, lunarPhase, moreActions } from '../site/garden.js'
 import { fruitSlots } from '../site/fruit.js'
+import { phaseMask } from '../site/sky.js'
 
 test('the quick guide puts the five homepage actions first and keeps every command accessible', () => {
   const ids = featuredActions.map(([key]) => key)
@@ -69,6 +70,21 @@ test('lunar light fraction and direction match reference phases', () => {
     assert.equal(phase.index, index)
     assert.ok(Math.abs(phase.fraction - fraction) < 0.01)
     if (fraction === 0.5) assert.equal(phase.waxing, index === 2)
+  }
+})
+
+test('moon shadows blend gradually and mirror across waxing and waning phases', () => {
+  const size = 101
+  const equator = (fraction, waxing) => phaseMask(fraction, waxing, size).slice(50 * size, 51 * size)
+  assert.ok(equator(0, true).every((a) => a === 255))
+  assert.ok(equator(1, false).every((a) => a === 0))
+  for (const fraction of [0.1, 0.5, 0.75]) {
+    const row = equator(fraction, true)
+    assert.deepEqual(row, equator(fraction, false).reverse())
+    assert.ok(row.filter((a) => a > 0 && a < 255).length > 4)
+    assert.ok(row.every((a, i) => !i || a <= row[i - 1]))
+    const boundary = Math.round((1 - fraction) * size - 0.5)
+    assert.ok(Math.abs(row[boundary] - 128) < 18)
   }
 })
 

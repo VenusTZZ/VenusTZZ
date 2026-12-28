@@ -11,19 +11,49 @@ const phases = [
   ['Waning crescent', '残月'],
 ]
 
-// Sweep the terminator across each horizontal slice of the sphere. The shadow
-// stays fixed relative to the light source while the texture spins beneath it.
+// Project sunlight onto the visible hemisphere. Feather the terminator in
+// surface space so the transition narrows naturally towards the lunar rim.
+export function phaseMask(fraction, waxing, size) {
+  const sunZ = 2 * fraction - 1
+  const sunX = (waxing ? 1 : -1) * Math.sqrt(1 - sunZ * sunZ)
+  const width = Math.max(0.001, 0.62 * Math.abs(sunX))
+  const alpha = new Uint8ClampedArray(size * size)
+  if (fraction === 0) return alpha.fill(255)
+  if (fraction === 1) return alpha
+  for (let y = 0; y < size; y++) {
+    const v = (2 * y + 1) / size - 1
+    for (let x = 0; x < size; x++) {
+      const u = (2 * x + 1) / size - 1
+      const z = Math.sqrt(Math.max(0, 1 - u * u - v * v))
+      const light = u * sunX + z * sunZ
+      const t = Math.max(0, Math.min(1, 0.5 - light / width))
+      alpha[y * size + x] = 255 * t * t * (3 - 2 * t)
+    }
+  }
+  return alpha
+}
+
+// The shadow stays still while the texture rotates. Reuse it across theme
+// and language changes, independent of the animation loop.
+function shadeMoon(moon, fraction, waxing) {
+  const key = (waxing ? '+' : '-') + fraction.toFixed(4)
+  if (moon.dataset.phase === key) return
+  const mask = document.createElement('canvas')
+  const size = 238
+  mask.width = mask.height = size
+  const ctx = mask.getContext('2d')
+  const image = ctx.createImageData(size, size)
+  const alpha = phaseMask(fraction, waxing, size)
+  for (let i = 0; i < alpha.length; i++) image.data[4 * i + 3] = alpha[i]
+  ctx.putImageData(image, 0, 0)
+  moon.style.setProperty('--shadow', 'url(' + mask.toDataURL() + ')')
+  moon.dataset.phase = key
+}
+
 export function updatePhase(art, button, zh) {
   const { index, waxing, fraction } = lunarPhase()
-  const side = waxing ? 1 : -1
-  const edge = []
-  for (let y = -50; y <= 50; y++) {
-    const x = side * (1 - 2 * fraction) * Math.sqrt(2500 - y * y)
-    edge.push((50 + x).toFixed(2) + '% ' + (50 + y) + '%')
-  }
-  const end = waxing ? '0%' : '100%'
   const moon = art.querySelector('.moon')
-  moon.style.setProperty('--shadow', 'polygon(' + end + ' 0%,' + edge.join(',') + ',' + end + ' 100%)')
+  shadeMoon(moon, fraction, waxing)
   moon.style.setProperty('--light', (0.22 + fraction * 0.78).toFixed(3))
   const label = phases[index][Number(zh)] + ' · ' + Math.round(fraction * 100) + '%'
   button.title = label + (zh ? ' · 点亮水瓶座' : ' · Reveal Aquarius')
