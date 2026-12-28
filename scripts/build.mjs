@@ -1,4 +1,4 @@
-import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { scanNotes, writeLegacyLinks } from './notes.mjs'
@@ -10,8 +10,9 @@ const json = (file) => JSON.parse(readFileSync('content/' + file + '.json', 'utf
 function versionAssets() {
   const pages = ['index.html', 'notes/index.html']
   const hash = createHash('sha256')
-  const modules = ['app.js', 'ask.js']
-  for (const file of [...pages, ...modules, 'style.css', 'ask.css', 'guide.js', 'tree.js', 'icons.js', 'data.js']) {
+  const assets = readdirSync('dist').filter((name) => /\.(js|css)$/.test(name)).sort()
+  const modules = assets.filter((name) => name.endsWith('.js') && name !== 'data.js')
+  for (const file of [...pages, ...assets]) {
     hash.update(readFileSync('dist/' + file))
   }
   const version = hash.digest('hex').slice(0, 12)

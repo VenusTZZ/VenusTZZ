@@ -182,7 +182,7 @@ function filters() {
     results()
     $('.projects [aria-pressed="true"], #more select')?.focus({ preventScroll: true })
   }
-  document.querySelectorAll('[data-repo]').forEach((el) => {
+  document.querySelectorAll('.projects [data-repo]').forEach((el) => {
     el.onclick = () => choose(el.dataset.repo)
   })
   if ($('#more')) {

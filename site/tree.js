@@ -1,3 +1,11 @@
+import data from './data.js'
+import { resumeGarden } from './explore.js'
+import { currentSeason, seasons } from './garden.js'
+import { updatePhase } from './sky.js'
+import { createNature, foliage } from './nature.js'
+import { mountFruit } from './fruit.js'
+
+let season = currentSeason()
 // Botanical plate. Seeded curves and leaf positions keep the silhouette consistent.
 const canvas = document.querySelector('.art > canvas')
 const ctx = canvas.getContext('2d')
@@ -132,7 +140,7 @@ function stroke(time, x, y, u, v, w, c) {
   marks.push({ time, x, y, u, v, w, c })
 }
 function leaf(x, y, a, len, time) {
-  const color = pick(['#51b889', '#7fecad', '#6ccea3', '#b0ebc0', '#c0ebd7', '#99dcb5', '#439e79'])
+  const color = Math.floor(random() * foliage.summer.length)
   const ex = x + len * cos(a),
     ey = y + len * sin(a)
   const bend = between(-0.25, 0.25) * len
@@ -507,15 +515,32 @@ function paintMark(m, t, strength) {
     if (m.path) flutter += b.limit * Math.tanh(b.angle)
   }
   if (m.path) {
+    // Keep flowers, flying leaves and PR links on their original moving joints.
+    m.px = x + dx
+    m.py = y + dy
+    if (moved) {
+      const u = m.px - b.x,
+        v = m.py - b.y
+      m.px = b.x + b.dx + cos(b.rotation) * u - sin(b.rotation) * v
+      m.py = b.y + b.dy + sin(b.rotation) * u + cos(b.rotation) * v
+    }
     ctx.save()
     ctx.translate(x + dx, y + dy)
     ctx.rotate(flutter)
     ctx.translate(-x, -y)
-    ctx.fillStyle = m.color
+    ctx.fillStyle = foliage[season][m.color]
     ctx.fill(m.path)
     ctx.strokeStyle = '#103429'
     ctx.lineWidth = 0.55
     ctx.stroke(m.vein)
+    if (season === 'summer' && m.color < 2) {
+      ctx.translate(x, y)
+      ctx.rotate(0.85)
+      ctx.scale(0.78, 0.78)
+      ctx.translate(-x, -y)
+      ctx.fill(m.path)
+      ctx.stroke(m.vein)
+    }
     ctx.restore()
   } else if (m.berry) {
     disc(x + dx, y + dy, m.berry, mint, ctx)
@@ -531,6 +556,27 @@ const art = document.querySelector('.art')
 const page = document.documentElement
 const growthDuration = marks[marks.length - 1].time / 0.82
 const crown = marks.filter((m) => !m.root)
+const leaves = crown.filter((m) => m.path)
+const moonButton = art.querySelector('.moon-touch')
+const waterButton = art.querySelector('.water-touch')
+let fruit, nature, phaseLabel, seasonOverride, calendarHour
+let waterAt = -Infinity
+let floweringAt = Infinity
+function refreshCalendar() {
+  calendarHour = Math.floor(Date.now() / 3600000)
+  season = seasonOverride || currentSeason()
+  art.dataset.season = season
+  const zh = page.lang === 'zh-CN'
+  phaseLabel = updatePhase(art, moonButton, zh)
+  waterButton.title = zh ? '浇水，让树开花' : 'Water the tree to grow a flower'
+  waterButton.setAttribute('aria-label', waterButton.title)
+}
+refreshCalendar()
+new MutationObserver(() => {
+  refreshCalendar()
+  fruit?.localize()
+}).observe(page, { attributes: true, attributeFilter: ['lang'] })
+
 const roots = document.createElement('canvas')
 roots.width = canvas.width
 roots.height = canvas.height
@@ -568,7 +614,7 @@ function releasePointer() {
   pointer = null
   lastGlint = -Infinity
 }
-canvas.addEventListener('pointermove', (event) => {
+art.addEventListener('pointermove', (event) => {
   if (event.pointerType === 'touch') return
   const bounds = canvas.getBoundingClientRect()
   const x = event.clientX - bounds.left
@@ -576,11 +622,14 @@ canvas.addEventListener('pointermove', (event) => {
   const point = { x: (x * 720) / bounds.width, y: (y * 600) / bounds.height }
   if (pointer && pointer.x === point.x && pointer.y === point.y) return
   sparkle(x, y)
-  if (pointer && nextMark === marks.length) brush(pointer, point)
+  if (pointer && nextMark === marks.length) {
+    brush(pointer, point)
+    nature?.brush(point, pointer)
+  }
   pointer = point
 })
-canvas.addEventListener('pointerleave', releasePointer)
-canvas.addEventListener('pointercancel', releasePointer)
+art.addEventListener('pointerleave', releasePointer)
+art.addEventListener('pointercancel', releasePointer)
 window.addEventListener('blur', releasePointer)
 
 function paintTree(age) {
@@ -612,8 +661,13 @@ function enterHome() {
   page.classList.remove('opening', 'arriving')
   art.style.removeProperty('--center')
   arrivedAt = elapsed
+  nature = createNature(art, leaves)
+  fruit = mountFruit(art, leaves, data)
+  fruit.draw()
+  moonButton.hidden = false
   drawPitcher = preparePitcher()
   drawPitcher(0)
+  resumeGarden()
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       sky.classList.toggle('paused', !entry.isIntersecting)
@@ -622,15 +676,44 @@ function enterHome() {
   }
 }
 
+function interact(action) {
+  if (!nature) return
+  nature.dismissChart()
+  fruit.close()
+  if (action === 'clear') return
+  if (seasons.includes(action) || action === 'auto') {
+    seasonOverride = action === 'auto' ? null : action
+    refreshCalendar()
+  } else if (action === 'water') {
+    waterAt = Math.max(elapsed, arrivedAt + 1540)
+    floweringAt = waterAt + 1400
+  } else if (action === 'fruit') {
+    fruit.highlight()
+  } else {
+    nature.trigger(action)
+  }
+}
+waterButton.onclick = () => interact('water')
+moonButton.onclick = () => interact('aquarius')
+art.addEventListener('garden', (e) => interact(e.detail))
+
 function tick(now) {
   if (now - last >= 1000 / 32) {
     settleBranches((now - last) / 1000)
     elapsed += now - last
     last = now
+    if (calendarHour !== Math.floor(Date.now() / 3600000)) refreshCalendar()
     drawMoon(elapsed)
     paintTree(elapsed)
     if (drawPitcher) {
-      drawPitcher((elapsed - arrivedAt) / 1000)
+      const t = (elapsed - arrivedAt) / 1000
+      drawPitcher(t, (elapsed - waterAt) / 1000)
+      if (elapsed >= floweringAt) {
+        nature.trigger('bloom')
+        floweringAt = Infinity
+      }
+      fruit.draw()
+      nature.draw(t, season, page.dataset.theme === 'light', pointer, phaseLabel, page.lang === 'zh-CN')
     } else if (elapsed >= growthDuration + 180 && !page.classList.contains('arriving')) {
       page.classList.add('arriving')
       const dock = art.getAnimations?.().find((animation) => animation.animationName === 'dock')
@@ -687,13 +770,25 @@ function preparePitcher() {
   const { x, y, route, index } = landings[Math.floor(Math.random() * landings.length)]
   const height = y + 85
   scene.setAttribute('transform', `translate(${x} ${y}) scale(${Math.sign(x - 360)} 1)`)
-  pulse.setAttribute('d', 'M' + route.slice(0, index + 1).reverse().join(' L'))
+  pulse.setAttribute(
+    'd',
+    'M' +
+      route
+        .slice(0, index + 1)
+        .reverse()
+        .join(' L'),
+  )
   scene.setAttribute('visibility', 'visible')
 
   const touchdown = 0.77
   const settled = 1.54
 
-  return (seconds) => {
+  waterButton.style.left = ((x + Math.sign(x - 360) * 68) / 720) * 100 + '%'
+  waterButton.style.top = ((y - 30) / 600) * 100 + '%'
+  let lastMouth
+  return (seconds, watering = Infinity) => {
+    const boost = watering >= 0 && watering < 2.6 ? sin((PI * watering) / 2.6) ** 2 : 0
+    if (seconds >= settled && waterButton.hidden) waterButton.hidden = false
     // Land on the foot, tip over the belly, then rock back on the handle.
     const fall = clamp(seconds / touchdown)
     const roll = clamp((seconds - touchdown) / (settled - touchdown))
@@ -703,7 +798,8 @@ function preparePitcher() {
       98 * ease(roll / 0.46) -
       31 * ease((roll - 0.46) / 0.24) +
       14 * ease((roll - 0.7) / 0.18) -
-      4 * ease((roll - 0.88) / 0.12)
+      4 * ease((roll - 0.88) / 0.12) +
+      12 * boost
     const angle = (turn * PI) / 180
     const hop = clamp(roll / 0.24)
     const lift = height * (1 - fall * fall) + 7 * 4 * hop * (1 - hop)
@@ -721,7 +817,18 @@ function preparePitcher() {
         30.8 * sin(angle) - 29 * cos(angle),
         15 * sin(angle) - 38 * cos(angle),
       )
-    const centre = 35 + 34.2 * sin((102 * PI) / 180) + 0.48 * (102 - turn)
+    const centre =
+      seconds >= settled ? 35 + 34.2 * sin(angle) : 35 + 34.2 * sin((102 * PI) / 180) + 0.48 * (102 - turn)
+    // Pivot around the lip and keep the stream and droplets attached as it tips.
+    const mouth = -contact - 34.2 * cos(angle)
+    if (seconds >= settled && mouth !== lastMouth) {
+      lastMouth = mouth
+      streams[0].setAttribute('d', `M35 ${mouth}Q15 ${mouth} 0 0`)
+      streams[1].setAttribute(
+        'd',
+        `M35 ${mouth + 1}Q18 ${mouth + 1} 3 0M34 ${mouth - 2}Q18 ${mouth - 1} 7 -10`,
+      )
+    }
     jug.setAttribute(
       'transform',
       `translate(${centre} ${-contact - lift}) rotate(${-turn}) scale(.9) translate(0 -38)`,
@@ -735,21 +842,22 @@ function preparePitcher() {
     const flow = ease(t / 1.2)
     pour.setAttribute('opacity', ease(t / 0.36))
     for (const path of streams) path.setAttribute('stroke-dasharray', `${front} 1`)
-    streams[0].setAttribute('stroke-width', 1 + flow * (1.9 + 0.45 * sin(3 * t)))
+    streams[0].setAttribute('stroke-width', 1 + flow * (1.9 + 0.45 * sin(3 * t)) + boost * 3.4)
     const wet = Math.max(0, t - 0.48)
     const wave = (wet / 1.6) % 1
     ripple.setAttribute('rx', 3 + 15 * wave)
     ripple.setAttribute('opacity', 0.75 * sin(PI * wave))
-    const travel = (wet / 3.5) % 1
+    const travel = watering >= 0 && watering < 2.6 ? (watering / 1.3) % 1 : (wet / 3.5) % 1
+    pulse.setAttribute('stroke-width', 2.3 + boost * 3)
     pulse.setAttribute('stroke-dashoffset', 0.17 - travel * 1.17)
-    pulse.setAttribute('opacity', 0.82 * sin(PI * travel))
+    pulse.setAttribute('opacity', (0.82 + 0.18 * boost) * sin(PI * travel))
 
     drops.forEach((dot, i) => {
       const splash = i >= 3
       const p = ((splash ? wet : Math.max(0, t)) / 0.65 + i * 0.37) % 1
       const side = i % 2 ? 1 : -1
       const dx = splash ? side * (7 + i) * p : 35 - 40 * p + 5 * p * p
-      const dy = splash ? -(22 + 2 * i) * p * (1 - p) : -23 + 4 * p + 19 * p * p
+      const dy = splash ? -(22 + 2 * i) * p * (1 - p) : mouth * (1 - p * p)
       dot.setAttribute('cx', dx)
       dot.setAttribute('cy', dy)
       dot.setAttribute('opacity', sin(PI * p) * (splash ? ease(wet / 0.32) : flow))
@@ -819,7 +927,8 @@ function prepareMoon() {
   return (elapsed) => {
     // Move the disc and halo together while the surface turns independently.
     const phase = (elapsed * 2 * PI) / 20000
-    orbit.style.transform = `translate(${3.25 * sin(phase)}%, ${-4.25 * sin(2 * phase)}%)`
+    moonButton.style.transform =
+      orbit.style.transform = `translate(${3.25 * sin(phase)}%, ${-4.25 * sin(2 * phase)}%)`
     draw(Math.floor(((elapsed % period) * width) / period))
   }
 }

@@ -1,5 +1,8 @@
+import { featuredActions, gardenAction, moreActions } from './garden.js'
+import { explore } from './explore.js'
 import { createGuide } from './guide.js'
 import { icon, sprig } from './icons.js'
+import { commandFor, effectCommands, playEffect } from './effects.js'
 
 export function mountAsk({ data, home, label, t }) {
   const answer = createGuide(data)
@@ -11,9 +14,10 @@ export function mountAsk({ data, home, label, t }) {
     </button>
     <dialog id="ask-dialog" aria-labelledby="ask-heading">
       <div class="ask-top">
+        <button class="ask-back" hidden>${icon('back')}</button>
         <img src="${home}venus.svg" alt="" width="34" height="34">
         <div><strong id="ask-heading"></strong><small></small></div>
-        <button class="ask-reset">${icon('compose')}</button>
+        <button class="ask-reset">${icon('newChat')}<span></span></button>
         <button class="ask-close">${icon('close')}</button>
       </div>
       <div class="ask-history" role="log" aria-live="polite" tabindex="0"></div>
@@ -31,6 +35,11 @@ export function mountAsk({ data, home, label, t }) {
   const launch = get('.ask-launch')
   const dialog = get('dialog')
   const log = get('.ask-history')
+  const back = get('.ask-back')
+  const reset = get('.ask-reset')
+  const welcome = element(log, 'div', '', 'ask-start')
+  const trail = []
+  let current = welcome
   const input = get('input')
   const send = get('.ask-send')
   const toggle = get('.ask-toggle')
@@ -38,6 +47,13 @@ export function mountAsk({ data, home, label, t }) {
   let context = {}
   let finish
   let composing = false
+  let shortcut = false
+  let stopEffect
+
+  function clearEffect() {
+    stopEffect?.()
+    stopEffect = null
+  }
 
   function element(parent, tag, text, className) {
     const el = document.createElement(tag)
@@ -74,10 +90,12 @@ export function mountAsk({ data, home, label, t }) {
     get('.ask-launch strong').textContent = get('#ask-heading').textContent = name
     get('.ask-launch span').textContent = t('Find a PR or note…', '聊聊 PR 或技术笔记…')
     get('.ask-top small').textContent = t('Local guide', '本地问答') + ' · ' + data.asOf
+    get('.ask-reset span').textContent = t('New chat', '新对话')
+    reset.title = t('Clear this conversation and start a new chat', '清空当前记录，开始新对话')
     log.setAttribute('aria-label', t('Conversation', '对话记录'))
     for (const [button, text] of [
       [get('.ask-close'), t('Close', '收起对话')],
-      [get('.ask-reset'), t('New chat', '新对话')],
+      [back, t('Go back', '返回上一级')],
       [toggle, t('Suggested questions', '推荐问题')],
       [send, t('Send', '发送')],
     ]) {
@@ -96,19 +114,49 @@ export function mountAsk({ data, home, label, t }) {
     ]) {
       option(prompts, question, question, {})
     }
-    if (!log.children.length || get('.ask-welcome')) {
-      log.replaceChildren()
-      element(log, 'p', t('What would you like to explore?', '想从哪里开始了解？'), 'ask-welcome')
-      element(
-        log,
-        'p',
-        t(
-          `Ask about ${data.pulls.length} PRs and ${data.notes.length} notes, or try a number like #8962.`,
-          `从本站 ${data.pulls.length} 个 PR 和 ${data.notes.length} 篇笔记中查找，也可以直接输入 #8962。`,
-        ),
-        'ask-hint',
-      )
-    }
+    const shortcuts = element(prompts, 'div', '', 'ask-shortcuts')
+    const siteCommands = t(
+      `${featuredActions.length} site commands`,
+      `${featuredActions.length} 个主页玩法`,
+    )
+    const eggs = t(`${effectCommands.length} Easter eggs`, `${effectCommands.length} 个对话彩蛋`)
+    option(shortcuts, siteCommands, '/help')
+    option(shortcuts, eggs, '/eggs').className = 'ask-eggs'
+    welcome.replaceChildren()
+    element(welcome, 'p', t('What would you like to explore?', '想从哪里开始了解？'), 'ask-welcome')
+    const hint = element(
+      welcome,
+      'p',
+      t(
+        `Ask about ${data.pulls.length} PRs and ${data.notes.length} notes, or try a number like #8962.`,
+        `从本站 ${data.pulls.length} 个 PR 和 ${data.notes.length} 篇笔记中查找，也可以直接输入 #8962。`,
+      ),
+      'ask-hint',
+    )
+    element(hint, 'button', t('Commands · /help', '查看指令 · /help')).onclick = () => ask('/help')
+  }
+
+  // Keep the transcript scrollable. Back changes the reading position and
+  // follow-up context without deleting replies or running a command again.
+  function selectTurn(turn) {
+    current.classList.remove('ask-current')
+    current = turn
+    current.classList.add('ask-current')
+    welcome.hidden = turn !== welcome
+    back.hidden = !trail.length
+  }
+
+  back.onclick = () => {
+    const previous = trail.pop()
+    if (!previous) return
+    clearEffect()
+    finish?.()
+    context = previous.context
+    selectTurn(previous.turn)
+    showPrompts(previous.showPrompts)
+    prompts.scrollTop = previous.promptScroll
+    log.scrollTop = current.offsetTop + previous.offset
+    if (back.hidden || input.value) input.focus({ preventScroll: true })
   }
 
   function sources(parent, reply, translate) {
@@ -157,23 +205,87 @@ export function mountAsk({ data, home, label, t }) {
     }
   }
 
+  function commandList(parent, entries, zh, featured = false) {
+    const menu = element(parent, 'div', '', 'ask-garden')
+    if (featured) menu.classList.add('ask-featured')
+    for (const [id, en, cn] of entries) {
+      const button = element(menu, 'button')
+      element(button, 'code', '/' + id)
+      element(button, 'span', zh ? cn : en)
+      if (featured) button.insertAdjacentHTML('beforeend', icon('right'))
+      button.onclick = () => ask('/' + id, context, zh)
+    }
+  }
+
   function ask(raw, prior = context, useChinese = t(false, true)) {
     const question = raw.trim()
     if (!question) return
+    const action = gardenAction(question, shortcut)
+    const eggs = action === 'eggs'
+    const command = commandFor(question, shortcut)
+    const prompt = (command || eggs) && shortcut && !/^[/／]/.test(question) ? '/' + question : question
+    shortcut = false
+    clearEffect()
     finish?.()
-    if (get('.ask-welcome')) log.replaceChildren()
-    showPrompts(false)
     input.value = ''
     send.disabled = true
+    if (action && action !== 'help' && !eggs) {
+      dialog.close()
+      explore(action, home)
+      return
+    }
+    trail.push({
+      turn: current,
+      context,
+      showPrompts: !prompts.hidden,
+      promptScroll: prompts.scrollTop,
+      offset: Math.max(0, log.scrollTop - current.offsetTop),
+    })
+    showPrompts(false)
     input.focus({ preventScroll: true })
     const zh = /[\u4e00-\u9fff]/.test(question) || useChinese
+    const turn = element(log, 'div', '', 'ask-turn')
+    selectTurn(turn)
+    element(turn, 'p', prompt, 'ask-question')
+    const response = element(turn, 'div', '', 'ask-answer')
+    response.lang = zh ? 'zh-CN' : 'en'
+    if (eggs || action === 'help') {
+      const instructions = eggs
+        ? [
+            'Pick an effect to play it, or type the full command for a preview.',
+            '点选彩蛋播放，或输入完整指令预览特效。',
+          ]
+        : ['Tap or type a command to try it.', '点选体验，也可以直接输入指令。']
+      element(response, 'p', instructions[Number(zh)])
+      if (eggs) {
+        commandList(
+          response,
+          effectCommands.map(({ title, hint }) => [title.toLowerCase(), ...hint]),
+          zh,
+        )
+      } else {
+        commandList(response, featuredActions, zh, true)
+        const more = element(response, 'details', '', 'ask-more')
+        element(more, 'summary', zh ? '更多主页指令' : 'More site commands')
+        commandList(more, moreActions, zh)
+        more.ontoggle = () => {
+          if (more.open) more.scrollIntoView({ block: 'start' })
+        }
+      }
+      alignHistory()
+      return
+    }
+    if (command) {
+      const stage = element(response, 'div', '', 'ask-scene')
+      const title = element(stage, 'strong', command.title)
+      element(response, 'p', zh ? command.zh : command.en, 'ask-caption')
+      alignHistory()
+      stopEffect = playEffect(title, command.name)
+      return
+    }
     const reply = answer(question, prior, zh)
     context = reply.context
-    const turn = element(log, 'div', '', 'ask-turn')
-    element(turn, 'p', question, 'ask-question')
-    const response = element(turn, 'div', '', 'ask-answer')
     response.setAttribute('aria-busy', 'true')
-    response.lang = zh ? 'zh-CN' : 'en'
     // Measure the complete reply once before streaming so links appearing
     // at the end won't move the question or interrupt a reader scrolling.
     const line = element(response, 'p', reply.text)
@@ -192,6 +304,10 @@ export function mountAsk({ data, home, label, t }) {
       line.className = ''
       line.textContent = reply.text
       response.setAttribute('aria-busy', 'false')
+      // A small keyboard viewport may only fit the answer above the suggestions.
+      if (reply.suggest && turn === log.lastElementChild && turn.offsetHeight > log.clientHeight) {
+        log.scrollTop = log.scrollHeight
+      }
     }
     function stream() {
       pos += 3
@@ -216,10 +332,10 @@ export function mountAsk({ data, home, label, t }) {
   // list entry, even if the preceding page of choices was very tall.
   function alignHistory() {
     const last = log.lastElementChild
-    if (!last?.matches('.ask-turn')) return
+    if (current !== last || last === welcome) return
     const previous = last.previousElementSibling
     let top = last.offsetTop
-    if (previous) {
+    if (previous !== welcome && previous === trail.at(-1)?.turn) {
       const end = last.querySelector('.ask-answer')
       const limit = end.offsetTop + end.offsetHeight + 10 - log.clientHeight
       const starts = [previous, ...previous.querySelectorAll('.ask-options button')]
@@ -230,8 +346,9 @@ export function mountAsk({ data, home, label, t }) {
     }
     log.scrollTop = top
   }
-  function open() {
+  function open(fromShortcut = false) {
     if (document.documentElement.classList.contains('opening')) return
+    if (!input.value) shortcut = fromShortcut
     dialog.showModal()
     viewport?.addEventListener('resize', fitKeyboard)
     viewport?.addEventListener('scroll', fitKeyboard)
@@ -239,11 +356,12 @@ export function mountAsk({ data, home, label, t }) {
     input.focus({ preventScroll: true })
     alignHistory()
   }
-  launch.onclick = open
+  launch.onclick = () => open()
   get('.ask-close').onclick = () => dialog.close()
   dialog.onclose = () => {
     viewport?.removeEventListener('resize', fitKeyboard)
     viewport?.removeEventListener('scroll', fitKeyboard)
+    clearEffect()
     finish?.()
   }
   dialog.onclick = (event) => {
@@ -252,25 +370,38 @@ export function mountAsk({ data, home, label, t }) {
     if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)
       dialog.close()
   }
-  get('.ask-reset').onclick = () => {
+  reset.onclick = () => {
+    clearEffect()
+    shortcut = false
     finish?.()
     context = {}
     input.value = ''
     send.disabled = true
-    log.replaceChildren()
-    localize()
+    trail.length = 0
+    selectTurn(welcome)
+    log.replaceChildren(welcome)
     showPrompts(true)
+    prompts.scrollTop = 0
     input.focus()
   }
   toggle.onclick = () => showPrompts(prompts.hidden)
-  input.oninput = () => {
+  function previewCommand() {
     send.disabled = !input.value.trim()
+    if (input.dataset.fx) clearEffect()
+    if (composing) return
+    const command = commandFor(input.value, shortcut)
+    if (command) {
+      clearEffect()
+      stopEffect = playEffect(input, command.name)
+    }
   }
+  input.oninput = previewCommand
   input.oncompositionstart = () => {
     composing = true
   }
   input.oncompositionend = () => {
     composing = false
+    previewCommand()
   }
   get('form').onsubmit = (event) => {
     event.preventDefault()
@@ -287,7 +418,7 @@ export function mountAsk({ data, home, label, t }) {
     )
       return
     event.preventDefault()
-    open()
+    open(true)
   })
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {

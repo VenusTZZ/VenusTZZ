@@ -110,7 +110,7 @@ body:has(.ask) {
   margin: auto;
   width: min(644px, 94vw);
   max-width: none;
-  height: 534px;
+  height: 598px;
   max-height: 85vh;
   max-height: 85dvh;
   padding: 0;
@@ -145,6 +145,9 @@ body:has(.ask) {
 .ask-top div {
   margin-right: auto;
 }
+.ask-back:not([hidden]) + img {
+  display: none;
+}
 .ask-top strong {
   font-size: 17px;
 }
@@ -170,6 +173,20 @@ body:has(.ask) {
   width: 21px;
   height: 21px;
   transition: transform .22s;
+}
+.ask .ask-top .ask-reset {
+  width: auto;
+  padding: 0 8px;
+  gap: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ask .ask-reset svg {
+  width: 18px;
+  height: 18px;
+}
+.ask-top .ask-back:hover svg {
+  transform: translateX(-2px);
 }
 .ask-history,
 .ask-prompts {
@@ -212,6 +229,24 @@ body:has(.ask) {
   line-height: 1.45;
   border-top: 1px solid var(--rule);
 }
+.ask-prompts button {
+  padding-block: 10px;
+}
+.ask-shortcuts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  position: sticky;
+  bottom: 0;
+  background: var(--dialog);
+}
+.ask-shortcuts button {
+  color: var(--mint);
+}
+@media (max-width: 390px) {
+  .ask-shortcuts { gap: 10px; }
+  .ask-prompts .ask-shortcuts button { font-size: 13px; }
+}
 .ask :is(.ask-prompts, .ask-options) button svg {
   margin-left: auto;
   color: var(--muted);
@@ -233,7 +268,10 @@ body:has(.ask) {
   font-size: 15px;
   overflow-wrap: anywhere;
 }
-.ask-turn:last-child:not(:first-child) {
+.ask-start {
+  display: flow-root;
+}
+.ask-current {
   min-height: 100%;
 }
 .ask-question {
@@ -307,6 +345,7 @@ body:has(.ask) {
 }
 .ask-form input {
   background: none;
+  padding: 0;
   border: 0;
   outline: none;
   flex: 1;
@@ -355,7 +394,7 @@ body:has(.ask) {
   }
   #ask-dialog {
     --gutter: 16px;
-    height: 526px;
+    height: 574px;
     max-height: 94dvh;
   }
   .ask-top {
@@ -373,9 +412,11 @@ body:has(.ask) {
     margin: 14px var(--gutter) 16px;
     gap: 4px;
   }
-  .ask-prompts button,
   .ask-options button {
     padding-block: 11px;
+  }
+  .ask-prompts button,
+  .ask-options button {
     font-size: 14px;
     gap: 4px;
   }
@@ -386,6 +427,11 @@ body:has(.ask) {
   .ask-options small {
     grid-column: 1 / -1;
   }
+}
+@media (max-width: 385px) {
+  .ask-top small { display: none; }
+  .ask .ask-top .ask-reset { padding: 0 4px; font-size: 13px; }
+  .ask-top strong { font-size: 16px; }
 }
 @media (max-height: 490px) {
   .ask-top {
@@ -423,4 +469,91 @@ body:has(.ask) {
   .ask-launch kbd {
     display: none;
   }
+}
+
+/* Keep command effects inside the conversation, clear of the caret and buttons. */
+.ask-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(104px, 24dvh, 158px);
+}
+.ask-scene strong {
+  font: 750 clamp(22px, 6vw, 34px)/1.1 'SFMono-Regular', Consolas, monospace;
+}
+.ask-caption {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.ask-fx {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 100%;
+  pointer-events: none;
+}
+.ask :is(input, strong)[data-fx] {
+  color: var(--fx);
+  text-shadow: 0 0 12px var(--shine);
+}
+.ask [data-fx="cook"] { --fx: #ffcc78; --shine: #ff5714; }
+.ask [data-fx="melt"] { --fx: #70f7ca; --shine: #26eda678; }
+.ask [data-fx="zerg"] { --fx: #dfbaff; --shine: #ab4dff85; }
+.ask [data-fx="swarm"] { --fx: #b6eaff; --shine: #63dbff85; }
+[data-theme="light"] .ask [data-fx="cook"] { --fx: #a73b0a; --shine: #ffb34a; }
+[data-theme="light"] .ask [data-fx="melt"] { --fx: #087064; }
+[data-theme="light"] .ask [data-fx="zerg"] { --fx: #7325a2; }
+[data-theme="light"] .ask [data-fx="swarm"] { --fx: #085979; }
+@media (prefers-reduced-motion: no-preference) {
+  .ask [data-fx="cook"] {
+    animation: heat-up .85s ease-in-out infinite alternate;
+  }
+}
+@keyframes heat-up {
+  from { text-shadow: 0 1px 4px var(--shine); }
+  to { text-shadow: 0 0 6px var(--shine), 0 -4px 18px #ff6a20; }
+}
+.ask-garden {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+  margin-top: 12px;
+}
+.ask-garden button {
+  min-height: 40px;
+  padding: 6px 0;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+  font-size: 13px;
+}
+.ask-garden code { color: var(--mint); font-size: 12px; }
+.ask-featured { grid-template-columns: 1fr; }
+.ask-featured button { min-height: 44px; font-size: 14px; }
+.ask-featured code { min-width: 72px; font-size: 13px; }
+.ask-featured svg { margin-left: auto; width: 16px; color: var(--muted); }
+.ask-more summary {
+  border-top: 1px solid var(--rule);
+  padding: 10px 0;
+  font-size: 14px;
+  color: var(--mint);
+  cursor: pointer;
+}
+.ask-more .ask-garden { margin-top: 0; }
+@media (max-height: 490px) {
+  .ask-turn:has(.ask-featured) { padding-block: 6px; }
+  .ask-turn:has(.ask-featured) .ask-question { margin-bottom: 6px; padding-block: 5px; }
+  .ask-featured { margin-top: 6px; }
+  .ask-featured button { min-height: 40px; }
+  .ask-more summary { padding-block: 6px; }
+}
+.ask-hint button {
+  display: inline;
+  color: var(--mint);
+  margin-inline-start: 6px;
+}
+.ask-hint button:hover { text-decoration: underline; }
+@media(max-width: 550px) {
+  .ask-garden { grid-template-columns: 1fr; }
 }

@@ -175,12 +175,12 @@ export function createGuide({ pulls, notes }) {
       )
     }
     if (
-      /这棵树|树.*动|水瓶|月亮|星星|网站.*做|怎么做的.*网站|\b(tree|moon|pitcher|animation|website)\b/.test(q)
+      /这棵树|树.*动|水瓶|月亮|星星|果实|树上|网站.*做|怎么做的.*网站|\b(tree|moon|pitcher|animation|website)\b/.test(q)
     ) {
       return result(
         t(
-          'The tree grows stroke by stroke on a canvas. Move your pointer through the crown to bend the branches. After the opening, the pitcher rolls toward a randomly chosen root and the water follows its curve.',
-          '这棵树是用 Canvas 一笔笔画出来的。试着把鼠标划过树冠，枝条会顺着手势弯动。开场结束后，水瓶会随机落在一条树根旁，翻滚后让水沿着根系流向树干。',
+          'The tree grows stroke by stroke on a canvas. Brush the branches to shake leaves loose. Click the pitcher to grow a flower or the moon to reveal Aquarius. Each fruit is a merged PR. Type /help for more.',
+          '这棵树是用 Canvas 一笔笔画出来的。划过树冠能拨动树枝、抖落树叶。点水瓶浇水开花，点月亮看水瓶座。树上每颗果实都对应一个已合并的 PR。输入 /help 可以查看更多玩法。',
         ),
         { context: {} },
       )
