@@ -186,8 +186,10 @@ export function createNature(art, leaves) {
       c.stroke()
       c.restore()
     }
-    const boosted = t - times[light ? 'butterflies' : 'fireflies'] < 9
-    const count = light ? (boosted ? 5 : 2) : boosted ? 8 : 5
+    const fireflyAge = t - times.fireflies
+    const fireflyOpacity = clamp(Math.min(fireflyAge / 0.6, (9 - fireflyAge) / 1.5))
+    const butterflies = t - times.butterflies < 9 ? 5 : 2
+    const count = light ? butterflies : fireflyOpacity > 0 ? insects.length : 0
     for (let i = 0; i < count; i++) {
       const bug = insects[i]
       const x =
@@ -203,7 +205,10 @@ export function createNature(art, leaves) {
       c.save()
       c.translate(x + bug.dx, y + bug.dy)
       if (light) butterfly(c, t, i)
-      else firefly(c, t, i)
+      else {
+        c.globalAlpha = fireflyOpacity
+        firefly(c, t, i)
+      }
       c.restore()
     }
     if (t - times.meteor < 4.5) meteorShower(c, t - times.meteor, light)

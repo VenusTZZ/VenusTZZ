@@ -45,7 +45,10 @@ function tour(art) {
     art.dispatchEvent(new CustomEvent('garden', { detail: index === 1 ? 'fruit' : 'clear' }))
     next.focus({ preventScroll: true })
   }
-  close.onclick = () => box.remove()
+  close.onclick = () => {
+    if (index === 1) art.dispatchEvent(new CustomEvent('garden', { detail: 'clear' }))
+    box.remove()
+  }
   next.onclick = () => {
     if (++index === steps.length) box.remove()
     else step()

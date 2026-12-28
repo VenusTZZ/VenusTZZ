@@ -662,8 +662,6 @@ function enterHome() {
   art.style.removeProperty('--center')
   arrivedAt = elapsed
   nature = createNature(art, leaves)
-  fruit = mountFruit(art, leaves, data)
-  fruit.draw()
   moonButton.hidden = false
   drawPitcher = preparePitcher()
   drawPitcher(0)
@@ -679,7 +677,7 @@ function enterHome() {
 function interact(action) {
   if (!nature) return
   nature.dismissChart()
-  fruit.close()
+  fruit?.hide()
   if (action === 'clear') return
   if (seasons.includes(action) || action === 'auto') {
     seasonOverride = action === 'auto' ? null : action
@@ -688,6 +686,7 @@ function interact(action) {
     waterAt = Math.max(elapsed, arrivedAt + 1540)
     floweringAt = waterAt + 1400
   } else if (action === 'fruit') {
+    fruit ??= mountFruit(art, leaves, data)
     fruit.highlight()
   } else {
     nature.trigger(action)
@@ -712,7 +711,7 @@ function tick(now) {
         nature.trigger('bloom')
         floweringAt = Infinity
       }
-      fruit.draw()
+      fruit?.draw()
       nature.draw(t, season, page.dataset.theme === 'light', pointer, phaseLabel, page.lang === 'zh-CN')
     } else if (elapsed >= growthDuration + 180 && !page.classList.contains('arriving')) {
       page.classList.add('arriving')

@@ -73,6 +73,12 @@ export function mountFruit(art, leaves, data) {
     active = null
     pinned = false
   }
+  function hide() {
+    if (layer.hidden) return
+    close()
+    layer.hidden = true
+    for (const { m } of slots) m.fruit = false
+  }
   function show(slot) {
     close()
     active = slot
@@ -114,7 +120,6 @@ export function mountFruit(art, leaves, data) {
   }
   for (const slot of slots) {
     const { m, items } = slot
-    m.fruit = true
     const node = document.createElement(items.length === 1 ? 'a' : 'button')
     slot.node = node
     node.className = 'fruit'
@@ -154,10 +159,10 @@ export function mountFruit(art, leaves, data) {
     if (!tip.contains(e.relatedTarget)) close()
   }
   document.addEventListener('pointerdown', (e) => {
-    if (!tip.contains(e.target) && !layer.contains(e.target)) close()
+    if (!tip.contains(e.target) && !layer.contains(e.target)) hide()
   })
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') close()
+    if (e.key === 'Escape') hide()
   })
   localize()
   let scale = art.clientWidth / 720
@@ -167,6 +172,7 @@ export function mountFruit(art, leaves, data) {
     scale = next
   }).observe(art)
   function draw() {
+    if (layer.hidden) return
     for (const { m, node } of slots) {
       node.style.transform =
         'translate(' +
@@ -178,7 +184,9 @@ export function mountFruit(art, leaves, data) {
   }
   function highlight() {
     if (!slots.length) return
-    show(slots.find((s) => s.items.includes(recent[0])) || slots[0])
+    layer.hidden = false
+    for (const { m } of slots) m.fruit = true
+    draw()
     pulse = layer.animate(
       [
         { filter: 'brightness(1)' },
@@ -188,5 +196,5 @@ export function mountFruit(art, leaves, data) {
       { duration: 1300, iterations: 3 },
     )
   }
-  return { draw, localize, highlight, close }
+  return { draw, localize, highlight, hide }
 }

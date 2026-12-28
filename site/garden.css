@@ -51,7 +51,6 @@
 .harvest {
   container-type: inline-size;
   z-index: 1;
-  transition: opacity 0.65s;
 }
 .fruit {
   position: absolute;
@@ -144,12 +143,6 @@
   color: var(--mint);
   margin-bottom: 4px;
   font-size: 12px;
-}
-.art.charting .harvest {
-  opacity: 0.1;
-}
-.art.charting .fruit {
-  pointer-events: none;
 }
 .tour {
   position: fixed;
