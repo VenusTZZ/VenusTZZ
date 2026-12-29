@@ -4,6 +4,7 @@ import { currentSeason, seasons } from './garden.js'
 import { updatePhase } from './sky.js'
 import { createNature, foliage } from './nature.js'
 import { mountFruit } from './fruit.js'
+import { treeView } from './tree-space.js'
 
 let season = currentSeason()
 // Botanical plate. Seeded curves and leaf positions keep the silhouette consistent.
@@ -135,6 +136,7 @@ function firmament() {
 // and paint only new sections on each frame, including the inner grain of the bark.
 const marks = []
 const branches = []
+const spines = []
 const waterRoutes = []
 function stroke(time, x, y, u, v, w, c) {
   marks.push({ time, x, y, u, v, w, c })
@@ -158,7 +160,7 @@ function leaf(x, y, a, len, time) {
   const vein = new Path2D()
   vein.moveTo(x, y)
   vein.lineTo(x + (ex - x) * 0.73, y + (ey - y) * 0.73)
-  marks.push({ time, x, y, path, vein, color })
+  marks.push({ time, x, y, path, vein, color, a, len })
 }
 function segment(x, y, u, v, w, time, root) {
   const a = Math.atan2(v - y, u - x),
@@ -187,6 +189,7 @@ function twig(x, y, a, len, w, depth, start, parent = null) {
   const branch = {
     x,
     y,
+    points: [{ x, y, w }],
     parent,
     limit: 0.16 / (1 + w * w * 0.55),
     angle: 0,
@@ -206,7 +209,9 @@ function twig(x, y, a, len, w, depth, start, parent = null) {
       v = y + (len / steps) * sin(a)
     time += (len / steps) * 3
     const first = marks.length
-    segment(x, y, u, v, w * (1 - 0.46 * f), time, false)
+    const width = w * (1 - 0.46 * f)
+    segment(x, y, u, v, width, time, false)
+    branch.points.push({ x: u, y: v, w: width })
     x = u
     y = v
     if (depth < 2 && i % 2 && random() < 0.86) {
@@ -239,9 +244,11 @@ function twig(x, y, a, len, w, depth, start, parent = null) {
 }
 
 // Catmull-Rom interpolation keeps the main limbs continuous through their forks.
-function limb(points, start, root = false, route = null) {
+function limb(points, start, { root = false, route, depth = 0 } = {}) {
   let [x, y] = points[0],
     time = start
+  const spine = [{ x, y, w: points[0][2] }]
+  if (!root) spines.push({ points: spine, depth })
   for (let i = 1; i < points.length; i++) {
     const p = points[i - 2] || points[0],
       q = points[i - 1],
@@ -261,7 +268,9 @@ function limb(points, start, root = false, route = null) {
       )
       if (route) route.push([u, v])
       time += Math.hypot(u - x, v - y) * 3
-      segment(x, y, u, v, q[2] + (r[2] - q[2]) * t, time, root)
+      const w = q[2] + (r[2] - q[2]) * t
+      if (!root) spine.push({ x: u, y: v, w })
+      segment(x, y, u, v, w, time, root)
       x = u
       y = v
     }
@@ -295,7 +304,7 @@ function plantRoots() {
   paths.forEach((path, index) => {
     const [x, y] = path[0]
     const route = index < 4 ? [] : null
-    limb(path, Math.hypot(x - 360, y - 414) * 3.5, true, route)
+    limb(path, Math.hypot(x - 360, y - 414) * 3.5, { root: true, route })
     if (route) waterRoutes.push(route)
   })
   for (const mark of marks) mark.root = true
@@ -321,9 +330,11 @@ function plant() {
   )
   // Give the crown its own seed so changing roots never changes its silhouette.
   seed = 2099125377
+  // Growth time, depth of the tip in 3D, then the centre line and widths.
   const limbs = [
     [
       182,
+      -64,
       [
         [353, 369, 19],
         [318, 333, 15],
@@ -334,6 +345,7 @@ function plant() {
     ],
     [
       300,
+      126,
       [
         [294, 323, 9],
         [267, 301, 7],
@@ -343,6 +355,7 @@ function plant() {
     ],
     [
       350,
+      -109,
       [
         [368, 310, 17],
         [323, 295, 13],
@@ -354,6 +367,7 @@ function plant() {
     ],
     [
       475,
+      137,
       [
         [342, 257, 9],
         [311, 233, 6],
@@ -363,6 +377,7 @@ function plant() {
     ],
     [
       200,
+      58,
       [
         [355, 358, 18],
         [397, 320, 15],
@@ -374,6 +389,7 @@ function plant() {
     ],
     [
       492,
+      -81,
       [
         [447, 313, 8],
         [485, 320, 6],
@@ -383,6 +399,7 @@ function plant() {
     ],
     [
       400,
+      -115,
       [
         [370, 306, 15],
         [397, 265, 11],
@@ -393,6 +410,7 @@ function plant() {
     ],
     [
       565,
+      132,
       [
         [403, 233, 7],
         [389, 197, 5],
@@ -401,6 +419,7 @@ function plant() {
     ],
     [
       622,
+      139,
       [
         [430, 211, 6],
         [466, 219, 5],
@@ -409,6 +428,7 @@ function plant() {
     ],
     [
       649,
+      -102,
       [
         [349, 211, 6],
         [374, 175, 4],
@@ -416,7 +436,7 @@ function plant() {
       ],
     ],
   ]
-  for (const [start, points] of limbs) limb(points, start)
+  for (const [start, depth, points] of limbs) limb(points, start, { depth })
   for (const [x, y, a, len, w, d, time] of [
     [179, 313, 3.25, 46, 3, 3, 800],
     [225, 328, 2.6, 42, 2, 3, 675],
@@ -455,13 +475,19 @@ function brush(from, to) {
   const ux = vx / distance
   const uy = vy / distance
   for (const b of branches) {
-    const x = b.tipX - from.x
-    const y = b.tipY - from.y
+    const path = view.active ? b.points : null
+    const tip = path?.at(-1)
+    const tipX = tip?.px ?? b.tipX
+    const tipY = tip?.py ?? b.tipY
+    const x = tipX - from.x
+    const y = tipY - from.y
     const along = Math.max(0, Math.min(distance, x * ux + y * uy))
     const r2 = (x - along * ux) ** 2 + (y - along * uy) ** 2
     if (r2 >= 64 * 64) continue
     const reach = 1 - r2 / (64 * 64)
-    const torque = ((b.tipX - b.x) * uy - (b.tipY - b.y) * ux) / Math.hypot(b.tipX - b.x, b.tipY - b.y)
+    const armX = tipX - (path?.[0].px ?? b.x)
+    const armY = tipY - (path?.[0].py ?? b.y)
+    const torque = (armX * uy - armY * ux) / Math.max(1, Math.hypot(armX, armY))
     const kick = torque * reach * reach * Math.min(distance, 40) * 2.4
     b.velocity = Math.max(-55, Math.min(55, b.velocity + kick))
   }
@@ -557,6 +583,7 @@ const page = document.documentElement
 const growthDuration = marks[marks.length - 1].time / 0.82
 const crown = marks.filter((m) => !m.root)
 const leaves = crown.filter((m) => m.path)
+const view = treeView(art, ctx, spines, branches, leaves)
 const moonButton = art.querySelector('.moon-touch')
 const waterButton = art.querySelector('.water-touch')
 let fruit, nature, phaseLabel, seasonOverride, calendarHour
@@ -574,6 +601,7 @@ function refreshCalendar() {
 refreshCalendar()
 new MutationObserver(() => {
   refreshCalendar()
+  view.localize()
   fruit?.localize()
 }).observe(page, { attributes: true, attributeFilter: ['lang'] })
 
@@ -615,7 +643,10 @@ function releasePointer() {
   lastGlint = -Infinity
 }
 art.addEventListener('pointermove', (event) => {
-  if (event.pointerType === 'touch') return
+  if (event.pointerType === 'touch' || view.dragging || event.target.closest('.tree-view')) {
+    releasePointer()
+    return
+  }
   const bounds = canvas.getBoundingClientRect()
   const x = event.clientX - bounds.left
   const y = event.clientY - bounds.top
@@ -643,6 +674,7 @@ function paintTree(age) {
   const strength = Math.min(1, t / 1.5)
   ctx.clearRect(0, 0, 720, 600)
   ctx.drawImage(roots, 0, 0, 720, 600)
+  if (view.active) return view.draw(t, season)
   for (const mark of crown) paintMark(mark, t, strength)
 }
 
